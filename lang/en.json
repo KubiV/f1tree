@@ -328,5 +328,10 @@
 "Jezdci s nejméně 20 starty.": "Drivers with at least 20 starts.",
 "Nejvíc startů bez výhry": "Most starts without a win",
 "Zvýraznit v grafu": "Highlight in chart",
-"Barevně jsou nejvýš tři vybraní, ostatní šedě. Vyberete je čtverečkem v pořadí, jméno otevře stránku jezdce nebo týmu. Kliknutím do grafu přejdete na závod.": "Up to three picks are coloured, the rest are grey. Pick them with the square in the standings; a name opens the driver or team page. Click the chart to jump to a race."
+"Barevně jsou nejvýš tři vybraní, ostatní šedě. Vyberete je čtverečkem v pořadí, jméno otevře stránku jezdce nebo týmu. Kliknutím do grafu přejdete na závod.": "Up to three picks are coloured, the rest are grey. Pick them with the square in the standings; a name opens the driver or team page. Click the chart to jump to a race.",
+"Body": "Points",
+"Body za sezonu": "Season points",
+"Celkem": "Total",
+"Nejvíc bodů v sezoně": "Most points in a season",
+"podle bodů za sezonu": "by season points"
 }
