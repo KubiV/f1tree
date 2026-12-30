@@ -1,0 +1,7 @@
+# Velké lokální balíčky fotek (~103 MB) – fotky se načítají dynamicky z Wikimedia Commons
+p/
+t/
+.DS_Store
+.vercel/
+.vercel
+.env*

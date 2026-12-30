@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<title>Rodokmen týmů F1</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="claude:search" content="Interaktivní prohlížeč historie týmů Formule 1 od roku 1950 do roku 2026. Úvodní rodokmen ukazuje linku každého týmu na ose let. Vyberete tým, projdete jeho časovou osu přes všechna přejmenování a u každé sezony uvidíte fotogalerii vozu, technické údaje, jezdce a výsledky po závodech. Prohlížeč sezon přehrává vývoj šampionátu závod po závodě. Druhý rodokmen ukazuje kariéry jezdců: roky a týmy, za které závodili. Jde nahrát vlastní fotky jezdců a loga. Černý závodní vzhled, jehož barvy se mění podle zbarvení vozů v dané sezoně. Archiv vozů F1, časová osa stájí, encyklopedie.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,50..125,400..900;1,50..125,400..900&family=Titillium+Web:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#0a0a0c;--pan:#16161d;--pan2:#22222c;--line:#3a3a46;--ink:#fff;--mut:#b4b4c0;--band:#e10600;--two:#fff;--on:#fff;--red:#e10600;--on2:#fff}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 "Titillium Web","Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.f{font-family:Saira,"Arial Black",Arial,sans-serif;font-stretch:118%;font-weight:800;font-style:italic;line-height:1.05;margin:0}
+.w{max-width:1240px;margin:auto;padding-inline:20px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+img{max-width:100%;display:block}
+[hidden]{display:none!important}
+.sc{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.tag{display:inline-block;flex:none;vertical-align:middle;font:italic 800 13px/1 Saira,Arial,sans-serif;font-stretch:112%;transform:skewX(-14deg);padding:.42em .6em .42em .95em;background:linear-gradient(90deg,var(--s) 0 .42em,var(--b) .42em);border-radius:0 .5em 0 0;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.tag i{display:block;transform:skewX(14deg)}
+.tag.own{background:#fff;padding:3px;transform:none;width:38px;height:24px;border-radius:3px}.tag.own img{width:100%;height:100%;object-fit:contain}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;gap:16px;height:60px}
+.mark{display:flex;gap:4px;transform:skewX(-24deg);flex:none}
+.mark i{width:7px;height:24px;background:var(--red)}.mark i:nth-child(2){background:#fff}
+#brand{font-size:18px;white-space:nowrap}
+#lang{margin-left:auto;height:44px;font:600 16px "Titillium Web",Arial,sans-serif;background:var(--pan2);color:#fff;border:1px solid var(--line);padding:0 8px;cursor:pointer}
+#pick{background:var(--red);color:var(--on2);height:44px;padding:0 20px;font-weight:700;border-radius:0 14px 0 14px;white-space:nowrap}
+#pick:hover{background:#fff;color:#000}
+nav .w{display:flex;gap:2px}
+nav button .tag{margin-right:8px}nav button{flex:none;height:44px;padding:0 13px;color:var(--mut);font-weight:600;border-bottom:3px solid transparent}
+nav button:hover{color:#fff}nav button[aria-current=true]{color:#fff;border-color:var(--red)}
+</style>
+<header><div class="w"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><button id="brand" class="f" aria-label="Rodokmen týmů F1, úvodní přehled">Rodokmen týmů F1</button><select id="lang" aria-label="Jazyk"></select><button id="pick" aria-haspopup="dialog">Vybrat tým</button></div></header>
+<nav aria-label="Současné týmy"><div class="w sc" id="now"></div></nav>
+
+<style>
+#home{padding-block:24px 44px}
+#home h1{font-size:clamp(28px,4.4vw,44px)}
+#home>.w>p{margin:8px 0 18px;color:var(--mut);max-width:80ch}
+#home .key{margin:0 0 14px}.key .ti{position:static;display:inline-block;margin:0 9px 1px 3px}
+#zb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;font-size:15px}
+#zb button{min-width:44px;height:44px;background:var(--pan2);font-weight:700;font-size:20px}#zf{font-size:15px!important;padding:0 14px}#zb button:hover:not(:disabled){background:#fff;color:#000}#zb button:disabled{opacity:.35;cursor:default}
+#zr{width:min(260px,38vw);height:44px;accent-color:var(--red);cursor:pointer}#zp{min-width:52px;font-variant-numeric:tabular-nums}#zb small{font-size:13px;color:var(--mut)}
+#tree{touch-action:pan-x pan-y}#tree .trk{cursor:grab}#tree.drag,#tree.drag *{cursor:grabbing!important;user-select:none}
+.in{user-select:none}
+.in h2{font-size:22px;margin:30px 0 4px;position:sticky;left:0;display:inline-block}
+.row{display:grid;grid-template-columns:206px minmax(0,1fr);align-items:start;border-top:1px solid #24242e}
+.nmc{align-self:stretch;position:sticky;left:0;z-index:3;background:var(--bg);display:flex;align-items:flex-start}
+.st{flex:none;width:30px;height:44px;font-size:19px;color:#8a8a99}.st:hover,.st[aria-pressed=true]{color:#ffd34d}
+.ps{margin-top:8px;padding:5px 12px;min-height:36px;background:rgba(10,10,12,.82);color:#fff;font-weight:600;font-size:15px}.ps:hover{background:#fff;color:#000}
+#mf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}#mw{position:relative;flex:1 1 240px;max-width:460px}#ml{position:absolute;z-index:8;left:0;right:0;top:100%;background:var(--pan2);border:2px solid var(--line);border-top:0;max-height:420px;overflow:auto}#mf #ml button{display:block;width:100%;text-align:left;padding:8px 12px;background:none;color:#fff;font-weight:400;border-top:1px solid var(--line)}#mf #ml button:hover,#mf #ml [aria-selected=true]{background:#fff;color:#000}#ml .tag{float:right}#ml b{display:block;line-height:1.25}#ml small{font-size:14px;opacity:.8}#ml span:not(.tag){float:right;color:#ffd34d}
+#mf input{width:100%;height:46px;font:inherit;background:var(--pan2);color:#fff;border:2px solid var(--line);padding:0 12px}#mf button{min-height:46px;padding:0 18px;font-weight:700;background:var(--pan2)}#mf>button:first-of-type{background:var(--red);color:var(--on2)}#mf button:hover{background:#fff;color:#000}
+.em{padding:34px 24px;background:var(--pan);border-top:5px solid var(--red)}.em b{font-size:26px}.em p{color:var(--mut);max-width:60ch}.em button{min-height:46px;padding:0 18px;background:var(--pan2);font-weight:600}.em button:hover{background:#fff;color:#000}
+.nm{flex:1;display:grid;grid-template-columns:62px 1fr;align-items:center;text-align:left;min-height:48px;padding:6px 8px 6px 0;line-height:1.2}
+.nm .tag{grid-row:1/3;justify-self:start}.nm b{font-size:16px}.nm small{font-size:13px;color:var(--mut)}.nm:hover b{text-decoration:underline}
+.trk{position:relative;min-height:60px;height:100%;background:repeating-linear-gradient(90deg,#2b2b36 0 1px,transparent 1px var(--dec,12.987%))}
+.ln{position:absolute;top:22px;height:4px;background:#6b6b7a}
+.seg{position:absolute;top:8px;height:32px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);overflow:clip;text-align:left;z-index:1}
+.seg+.seg{border-left:2px solid var(--bg)}
+.seg:hover{z-index:2;outline:2px solid #fff}
+.seg span{position:sticky;left:211px;max-width:100%;display:inline-block;background:rgba(10,10,12,.84);color:#fff;font-weight:700;font-size:13px;line-height:19px;padding:0 9px;margin:0 0 6px 5px;transform:skewX(-14deg);white-space:nowrap}
+.ti{position:absolute;top:2px;width:7px;height:7px;background:#fff;transform:translateX(-50%) rotate(45deg);z-index:2;pointer-events:none}
+.trk p{position:absolute;top:41px;margin:0;font-size:13px;line-height:18px;color:var(--mut);white-space:nowrap}
+.ax{border:0}.ax>span{position:sticky;left:0;z-index:3;background:var(--bg);align-self:stretch}.ax .trk{overflow:clip;min-height:26px;background:none}.ax .trk button{position:absolute;font-size:14px;color:var(--mut);border-left:1px solid #2b2b36;padding-left:5px}
+#dctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+#dq,#ds{height:46px;font:inherit;background:var(--pan2);color:#fff;border:2px solid var(--line);padding:0 12px}#dq{flex:1 1 220px}
+#df{display:flex;flex-wrap:wrap;gap:6px}#df button{min-height:46px;padding:0 14px;background:var(--pan2);font-weight:600}#df button:hover,#df button[aria-pressed=true]{background:#fff;color:#000}
+#dc{color:var(--mut)}
+
+.act{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}.act button{min-height:48px;padding:0 20px;font-weight:700;border:2px solid var(--line);border-radius:0 14px 0 14px}.act button:hover{background:#fff;color:#000}
+#tip{position:fixed;z-index:9;background:#fff;color:#000;font-weight:700;font-size:14px;padding:4px 10px;pointer-events:none}
+.in.yrs .row:not(.ax) .trk{background:repeating-linear-gradient(90deg,#3a3a48 0 1px,transparent 1px var(--dec,12.987%)),repeating-linear-gradient(90deg,#1d1d26 0 1px,transparent 1px var(--yr))}
+.ax .mi{font-weight:400;font-size:13px}
+@media(max-width:600px){.seg span{left:137px}#zb small{display:none}.row{grid-template-columns:132px minmax(0,1fr)}.nm{grid-template-columns:1fr;gap:3px}.nm .tag{grid-row:auto}.nm small{display:none}.nm b{font-size:14px}}
+</style>
+<section id="home"><div class="w"><h1 id="ht">Týmové linie 1950–2026</h1><p id="hp"></p><form id="mf" hidden><div id="mw"><input id="mq" role="combobox" aria-controls="ml" aria-expanded="false" placeholder="Přidat tým nebo jezdce" aria-label="Přidat tým nebo jezdce" autocomplete="off"><div id="ml" role="listbox" hidden></div></div><button>Přidat</button><button type="button" id="mclr">Vymazat výběr</button><span id="ms" role="status"></span></form><div id="dctl" hidden><input id="dq" type="search" placeholder="Hledat jezdce nebo tým" aria-label="Hledat jezdce nebo tým" autocomplete="off"><label>Řadit <select id="ds"><option value="best">podle úspěchů</option><option value="first">podle první sezony</option><option value="starts">podle počtu startů</option><option value="name">podle příjmení</option></select></label><div id="df" role="group" aria-label="Výběr jezdců"></div><span id="dc" role="status"></span></div><div class="key"><span><i class="ti"></i><span id="hk"></span></span><span>barvy = přibližné zbarvení vozů v daném roce</span></div><div id="zb" role="group" aria-label="Měřítko časové osy"><span>Měřítko osy</span><button id="zo" aria-label="Zmenšit osu">−</button><input id="zr" type="range" min="0" max="100" step="0.5" aria-label="Měřítko časové osy"><button id="zi" aria-label="Roztáhnout osu">+</button><output id="zp"></output><button id="zf">Celá na šířku</button><small>Nebo Ctrl + kolečko myši, na dotyku dva prsty. Roztaženou osu posouváte tažením.</small></div><div id="tree" class="sc"></div><div class="act"><button id="more"></button><button id="find">Hledat tým</button></div></div></section>
+<div id="tip" hidden></div>
+
+<style>
+#dband{background:var(--band);color:var(--on);border-bottom:6px solid var(--two);transition:background-color .35s;position:relative;overflow:hidden}
+#dband::before{content:"";position:absolute;inset:0 0 0 auto;width:62%;transform:skewX(-32deg);transform-origin:0 100%;background:repeating-linear-gradient(180deg,var(--two) 0 9px,transparent 9px 30px);opacity:.42}
+#dband::after{content:"";position:absolute;inset:0 -12% 0 auto;width:40%;transform:skewX(-32deg);background:#0a0a0c;opacity:.24}
+#dband .w{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:14px 40px;align-items:end;justify-content:space-between;padding-block:20px 18px}
+#dchain{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:12px}
+#dchain button{background:rgba(10,10,12,.82);color:#fff;padding:5px 14px;min-height:36px;transform:skewX(-14deg);font-weight:600;font-size:15px}
+#dchain .tag{margin-right:8px;transform:none}
+#dchain .tag i{transform:none}
+#dchain span:not(.tag){display:block;transform:skewX(14deg)}
+#dchain button:hover,#dchain button[aria-current=true]{background:#fff;color:#0a0a0c}
+#dhd{display:flex;align-items:center;gap:18px}
+#dtot{display:flex;flex-wrap:wrap;gap:2px;background:rgba(10,10,12,.82);color:#fff;border-radius:0 14px 0 0;overflow:hidden}
+#dtot button{padding:10px 16px 9px;text-align:left;border-bottom:4px solid transparent}
+#dtot b{display:block;font-size:28px}
+#dtot span{font-size:14px}
+#dtot button:not(:disabled) span{text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px}
+#dtot button:not(:disabled):hover{background:#fff;color:#0a0a0c}
+#dtot button:disabled{cursor:default;color:#b4b4c0}
+#dtot [aria-expanded=true]{border-color:var(--red);background:#2b2b36}
+#ddet{background:#101016;border-bottom:1px solid var(--line);padding-block:18px 24px}
+#ddet h2{font-size:24px}
+#ddet h3{font-size:18px;margin:22px 0 10px}
+#ddet ul{list-style:none;margin:0;padding:0}
+#dtl{background:var(--pan)}
+#daxis{display:flex;gap:10px;padding-block:12px 12px}
+#dtl small{display:block;padding-bottom:12px;color:var(--mut);font-size:13px}
+#dti a,.ds h2 a{text-decoration-thickness:2px;text-decoration-color:#77778a}#dti a:hover,.ds h2 a:hover{text-decoration-color:currentColor}
+#dnm{font-size:clamp(32px,5vw,52px)}#dsub{margin:6px 0 0}
+#dph{flex:none;width:104px;min-height:112px;border-radius:0 20px 0 0}#dph .f{font-size:30px}#dph.has .f{font-size:26px;color:#fff}
+#dtot button:disabled{display:none}
+#dsec{padding-block:26px 40px}.dt{display:flex;align-items:center;gap:18px;margin-bottom:18px;flex-wrap:wrap}.dt>div{flex:1 1 220px}
+#dyr{font-size:clamp(44px,8vw,76px);color:var(--red);line-height:.85}#dti{font-size:clamp(22px,3.4vw,34px)}#dpo{margin:5px 0 0;color:var(--mut)}#dsz{display:inline-block;font-weight:600;padding:6px 0}
+.ds{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px 24px;margin-bottom:30px}
+.dc{display:block;width:100%;border-top:6px solid var(--red);border-right:6px solid var(--red);border-radius:0 34px 0 0;overflow:hidden}.dc img,.dc .no{width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--pan);text-align:left}
+.cp{margin:0;padding:9px 0;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.ds aside{background:var(--pan);padding:20px;align-self:start}.ds h2{font-size:22px;display:flex;gap:10px;align-items:center}.ds aside p{margin:0 0 12px}.ds small{display:block;font-size:13px;color:var(--mut)}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;margin:16px 0 18px}.nums b{font-size:27px;display:block}.nums span{font-size:13px;color:var(--mut)}.nums .r b{color:var(--red)}
+.rs{grid-column:1/-1}.sm{display:block;font-size:14px;color:var(--mut)}
+.ppl a,tbody th a,.d h3 a{font-weight:700;text-decoration-color:#77778a}.ppl a:hover,tbody th a:hover,.d h3 a:hover{text-decoration-color:currentColor}
+@media(max-width:900px){.ds{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#dtot button{padding-inline:12px}#dph{width:84px;min-height:96px}}
+</style>
+<section id="dp" hidden>
+<div id="dband"><div class="w"><div><div id="dhd"><label id="dph" class="ph"></label><div><h1 id="dnm"></h1><p id="dsub"></p><button id="dst" class="ps" data-fav=""></button></div></div><div id="dchain"></div></div><div id="dtot" role="group" aria-label="Bilance jezdce, kliknutím zobrazíte podrobnosti"></div></div></div>
+<div id="ddet" hidden></div>
+<div id="dtl"><div class="w sc" id="daxis"></div><div class="w"><small>Výška sloupce a číslo = konečné pořadí v šampionátu jezdců. Sytě mistrovské sezony, barvy podle vozu. Sezony přepínají i šipky ← →.</small></div></div>
+<div id="dsec" class="w"><div class="dt"><span class="f" id="dyr"></span><div><h2 id="dti"></h2><p id="dpo"></p><a id="dsz" href="#"></a></div><button class="ar" id="dpy" aria-label="Předchozí sezona jezdce">←</button><button class="ar" id="dny" aria-label="Další sezona jezdce">→</button></div><div id="dse"></div></div>
+</section>
+
+<style>
+#stats{padding-block:24px 44px}#stats h1{font-size:clamp(28px,4.4vw,44px);margin-bottom:16px}
+#stt0{display:flex;gap:6px;margin-bottom:20px}#stt0 button{flex:none;min-height:46px;padding:0 18px;background:var(--pan2);font-weight:700}#stt0 button:hover,#stt0 button[aria-pressed=true]{background:#fff;color:#000}
+.sc-h{color:var(--mut);margin:0 0 12px}
+.lw{min-width:2000px;margin-bottom:26px}.lw small{display:block;font-size:14px;color:var(--mut);margin:8px 0 3px}
+.lin{display:flex;gap:2px;height:42px;position:relative}.lin>.lin{flex:1}.lin button{min-width:0;overflow:hidden;font-weight:700;font-size:13px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);padding:0 2px;flex-basis:0!important}.lin button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip}.lin button:hover{outline:2px solid #fff;z-index:1}
+.lin.yrs{height:24px;margin-top:4px}.yrs b{position:absolute;font-size:13px;color:var(--mut);border-left:1px solid #55555f;padding-left:4px}
+.ct{border-spacing:0;width:100%;font-size:15px}.ct td,.ct th{height:auto;background:none;color:#fff;text-align:left;padding:7px 14px 7px 0;border-top:1px solid #24242e;white-space:nowrap}.ct thead th{color:var(--mut);border:0}.ct .tag{margin-right:6px}
+#stats a{text-underline-offset:3px;text-decoration-color:#77778a;font-weight:600}#stats a:hover{text-decoration-color:currentColor}
+.wt{border-spacing:2px}.wt td{background:none;height:30px;min-width:0;padding:0}.wt td button{width:42px;height:30px;font-weight:700;font-size:13px;border-bottom:3px solid}.wt td button:hover{outline:2px solid #fff}.wt thead th{font-size:13px;text-align:center}
+.bd{list-style:none;margin:0;padding:0}.bd li{display:grid;grid-template-columns:40px 68px minmax(150px,300px) 1fr 62px 52px;gap:10px;align-items:center;border-top:1px solid #24242e;padding:7px 0}.bd li>i{font-style:normal;color:var(--mut)}.bd small{display:block;font-size:13px;color:var(--mut);line-height:1.3}.bd a{font-size:17px}
+.bd em{height:14px;background:var(--pan)}.bd u{display:block;height:100%;border-radius:0 4px 4px 0}.bd b{font-size:22px;text-align:right}.bd span:last-child{color:var(--mut);font-size:14px;text-align:right}
+.bd+.tx{padding:12px 0}
+.rcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}.rc{background:var(--pan);border-top:5px solid var(--red);padding:18px 20px}.rc h3{font-size:19px;margin-bottom:10px}.rc ol{list-style:none;margin:0;padding:0}.rc li{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:center;border-top:1px solid var(--line);padding:7px 0}.rc li b{font-size:24px}.rc li:first-child b{color:var(--red)}.rc small{display:block;font-size:14px;color:var(--mut)}.rc p{font-size:13px;color:var(--mut);margin:8px 0 0}
+@media(max-width:700px){.bd li{grid-template-columns:30px minmax(0,1fr) 48px 44px;gap:4px 8px}.bd .tag{display:none}.bd em{grid-column:2/-1;grid-row:2;height:8px}}
+</style>
+<section id="stats" class="w" hidden><h1>Statistiky</h1><div id="stt0" class="sc" role="group" aria-label="Druh statistiky"></div><div id="stb"></div></section>
+
+<style>
+#season .band{background:var(--band);color:var(--on);border-bottom:6px solid var(--two)}
+#season .band .w{display:flex;align-items:center;gap:14px;padding-block:18px;flex-wrap:wrap}
+#season h1{font-size:clamp(34px,5.4vw,52px)}#season .band .w>div{flex:1 1 220px}#sinfo{margin:6px 0 0}
+#season .band .ar{border-color:currentColor}
+#sys{display:flex;gap:2px;padding-block:10px}
+#sys button{flex:none;width:54px;height:44px;border-bottom:5px solid var(--c);color:var(--mut);font-weight:600}#sys button:hover{background:var(--pan2);color:#fff}#sys button[aria-current=true]{background:#fff;color:#000}
+.sb{padding-block:22px}
+#champs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+#champs button{position:relative;text-align:left;background:var(--pan);border-top:5px solid var(--red);border-right:5px solid var(--red);border-radius:0 26px 0 0;overflow:hidden;min-height:120px;display:flex;align-items:flex-end;aspect-ratio:16/8.4}
+#champs button:hover b{text-decoration:underline}
+#champs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#champs div{position:relative;width:100%;padding:56px 16px 14px;background:linear-gradient(transparent,rgba(10,10,12,.92) 58%)}
+#champs small,#champs span{display:block;font-size:14px}#champs b{font-size:26px;display:block}
+#champs p{align-self:center;color:var(--mut)}
+#season h2{font-size:clamp(22px,3vw,30px);margin-bottom:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:14px}
+.ctl button{min-height:44px;padding:0 16px;background:var(--pan2);font-weight:600}.ctl button:hover,.ctl button[aria-pressed=true]{background:#fff;color:#000}
+#sp{background:var(--red)!important;color:var(--on2);min-width:150px}#sp:hover{background:#fff!important}
+#rs{flex:1 1 200px;height:44px;accent-color:var(--red);cursor:pointer}
+#races{display:flex;gap:4px;margin-bottom:18px;padding-bottom:6px}
+#races button{flex:none;min-width:84px;text-align:left;background:var(--pan);border-top:4px solid var(--c);padding:7px 10px}#races small{display:block;font-size:13px;color:var(--mut)}#races b{font-size:14px;white-space:nowrap}
+#races button:hover{background:var(--pan2)}#races button[aria-current=true]{background:#fff;color:#000}#races button[aria-current=true] small{color:#333}
+.pg{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+#pc{background:#101016;cursor:crosshair;min-height:260px}#pc svg{display:block}#pc text{fill:#b4b4c0;font:13px "Titillium Web",Arial,sans-serif}#pc .el{fill:#fff;font-weight:600}
+.pg h3{font-size:18px;margin-bottom:8px}
+#stl{list-style:none;margin:0;padding:0}
+#stl li{display:grid;grid-template-columns:58px 96px 1fr 46px;gap:6px;align-items:center;min-height:36px;font-size:15px;cursor:pointer;padding-right:6px}
+#stl li:hover{background:var(--pan2)}#stl .on{background:var(--pan)}
+#stl button{display:flex;align-items:center;gap:8px;min-height:36px;padding-left:6px;color:var(--mut)}#stl s{width:16px;height:16px;border:2px solid var(--c);flex:none}#stl .on s{background:var(--c)}
+#stl a{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-underline-offset:3px;text-decoration-color:#77778a;padding:6px 0}#stl a:hover{text-decoration-color:currentColor}
+#stl em{height:8px;background:#22222c}#stl u{display:block;height:100%;background:var(--c);transition:width .35s;border-radius:0 4px 4px 0}#stl span{text-align:right;font-variant-numeric:tabular-nums}
+#stm{padding:10px 0;text-decoration:underline}
+.hint{font-size:13px;color:var(--mut);margin:8px 0 0}
+#rb{background:var(--pan);padding:18px 20px;margin-top:20px}#rb h3{font-size:22px}#rb p{margin:6px 0;color:var(--mut)}
+#rb ol{list-style:none;margin:12px 0 0;padding:0;columns:3 260px;column-gap:24px}#rb li{break-inside:avoid;display:grid;grid-template-columns:46px 1.3fr 1fr;gap:6px;border-left:4px solid var(--c);padding:3px 0 3px 8px;margin-bottom:3px;font-size:15px}#rb li i{font-style:normal;color:var(--mut)}
+.tx{text-align:left;text-decoration:underline;text-decoration-color:#6b6b7a;text-underline-offset:3px}.tx:hover{text-decoration-color:currentColor}
+.hi{outline:2px solid var(--red);outline-offset:-1px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+#grid article{background:var(--pan);border-top:5px solid var(--c)}
+.gt{display:block;width:100%;text-align:left}.gt img,.gt .nf{width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--pan2)}.gt .nf{display:flex;align-items:center;padding:14px;font-size:22px}
+.gt b{display:flex;gap:8px;align-items:center;padding:10px 12px 0;font-size:17px}.gt small{display:block;padding:2px 12px 0;font-size:13px;color:var(--mut)}.gt:hover b{text-decoration:underline}
+#grid article>div{display:flex;flex-wrap:wrap;gap:5px;padding:9px 12px 12px;font-size:14px}#grid article>div button{background:var(--pan2);padding:4px 9px;min-height:32px}#grid article>div button:hover{background:#fff;color:#000}
+#tip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+@media(max-width:900px){.pg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="season" hidden>
+<div class="band"><div class="w"><div><h1 id="sh">Sezona</h1><p id="sinfo"></p></div><button class="ar" id="sprev" aria-label="Předchozí sezona">←</button><button class="ar" id="snext" aria-label="Další sezona">→</button></div></div>
+<div class="w sc" id="sys" role="group" aria-label="Výběr sezony"></div>
+<div class="w sb" id="champs"></div>
+<div class="w sb"><h2>Průběh šampionátu</h2><div class="ctl"><button id="skd">Jezdci</button><button id="skt">Týmy</button><button id="sp">Přehrát sezonu</button><input id="rs" type="range" min="0" value="0" aria-label="Závod v sezoně"></div><div id="races" class="sc" role="group" aria-label="Závody sezony a jejich vítězové"></div>
+<div class="pg"><div><div id="pc"></div><p class="hint">Barevně jsou nejvýš tři vybraní, ostatní šedě. Vyberete je čtverečkem v pořadí, jméno otevře stránku jezdce nebo týmu. Kliknutím do grafu přejdete na závod.</p></div><div><h3 id="stt"></h3><ol id="stl"></ol><button id="stm"></button></div></div><div id="rb"></div></div>
+<div class="w sb"><h2>Týmy a vozy sezony</h2><div id="grid"></div></div>
+</section>
+
+<style>
+#team{background:var(--band);color:var(--on);border-bottom:6px solid var(--two);transition:background-color .35s;position:relative;overflow:hidden}
+#team::before{content:"";position:absolute;inset:0 0 0 auto;width:62%;transform:skewX(-32deg);transform-origin:0 100%;background:repeating-linear-gradient(180deg,var(--two) 0 9px,transparent 9px 30px);opacity:.42}
+#team::after{content:"";position:absolute;inset:0 -12% 0 auto;width:40%;transform:skewX(-32deg);background:#0a0a0c;opacity:.24}
+#team .w{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:14px 40px;align-items:end;justify-content:space-between;padding-block:20px 18px}
+h1{font-size:clamp(34px,5.4vw,52px)}
+#chain{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:12px}
+#chain button{background:rgba(10,10,12,.82);color:#fff;padding:5px 14px;min-height:36px;transform:skewX(-14deg);font-weight:600;font-size:15px}
+#chain .tag{margin-right:8px;transform:none}#chain .tag i{transform:none}#chain span:not(.tag){display:block;transform:skewX(14deg)}
+#chain button:hover,#chain button[aria-current=true]{background:#fff;color:#0a0a0c}
+#hd{display:flex;align-items:center;gap:18px}
+#lg{position:relative;cursor:pointer;flex:none;text-align:center}#lg:focus-within{outline:3px solid #fff;outline-offset:3px}
+#lg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#lg small{display:block;font-size:13px;text-decoration:underline;margin-top:3px}
+#lg .tag{font-size:26px}#lg .own{width:104px;height:60px}
+#tot{display:flex;flex-wrap:wrap;gap:2px;background:rgba(10,10,12,.82);color:#fff;border-radius:0 14px 0 0;overflow:hidden}
+#tot button{padding:10px 16px 9px;text-align:left;border-bottom:4px solid transparent}#tot b{display:block;font-size:28px}
+#tot span{font-size:14px}#tot button:not(:disabled) span{text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px}
+#tot button:not(:disabled):hover{background:#fff;color:#0a0a0c}#tot button:disabled{cursor:default;color:#b4b4c0}#tot [aria-expanded=true]{border-color:var(--red);background:#2b2b36}
+#det{background:#101016;border-bottom:1px solid var(--line);padding-block:18px 24px}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}#det h2{font-size:24px}#det h3{font-size:18px;margin:22px 0 10px}
+#det ul{list-style:none;margin:0;padding:0}
+.ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px}
+.ppl li{display:grid;grid-template-columns:62px 1fr;background:var(--pan);padding:10px 12px;align-items:start}.ppl b{font-size:28px;color:var(--red)}.ppl p{margin:4px 0 0;display:flex;flex-wrap:wrap;gap:4px}
+.yb{background:var(--pan2);font-size:14px;padding:3px 8px;min-height:30px}.yb:hover,.tl button:hover{background:var(--red);color:var(--on2)}
+.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px}.tl button{width:100%;height:100%;text-align:left;background:var(--pan);padding:12px 14px;display:flex;flex-direction:column}.tl b{font-size:28px;color:var(--red);margin-bottom:4px}.tl button:hover b{color:inherit}.tl span{font-size:14px;line-height:1.4}
+.ws li{display:grid;grid-template-columns:56px 40px 1fr;gap:10px;align-items:start;border-top:1px solid var(--line);padding:7px 0;font-size:14px}.ws em{font-style:normal;color:var(--mut)}
+details{margin-top:10px}summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}
+#tl{background:var(--pan)}
+#axis{display:flex;gap:10px;padding-block:12px 12px}
+.era{flex:none}
+.era p{margin:0 0 4px;font-weight:700;font-size:14px;border-bottom:3px solid var(--red);height:27px;white-space:nowrap}
+.era p span{position:sticky;left:0;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding-right:6px;vertical-align:top}
+.era div{display:flex}
+.y{width:44px;height:92px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:14px;color:var(--mut);flex:none}
+.y i{font-style:normal;font-size:13px;line-height:18px}
+.y u{text-decoration:none;width:26px;transform:skewX(-10deg);opacity:.42}
+.y.m u,.y[aria-current=true] u{opacity:1}.y[aria-current=true] u{outline:1px solid #0a0a0c}.y.m i{color:#fff;font-weight:700}
+.y:hover{background:var(--pan2);color:#fff}
+.y[aria-current=true]{background:#fff;color:#0a0a0c;font-weight:700}.y[aria-current=true] i{color:#0a0a0c}
+.y em{font-style:normal;line-height:26px}
+#tl small{display:block;padding-bottom:12px;color:var(--mut);font-size:13px}
+</style>
+<section id="team" hidden><div class="w"><div><div id="hd"><label id="lg"><span id="tb0"></span><input type="file" id="lf" accept="image/*" aria-label="Nahrát vlastní logo týmu"></label><h1 id="tn">Alpine</h1></div><button id="tst" class="ps" data-fav=""></button><div id="chain"></div></div><div id="tot" role="group" aria-label="Bilance týmu, kliknutím zobrazíte podrobnosti"></div></div></section>
+<section id="det" hidden></section>
+<section id="tl" hidden aria-label="Časová osa"><div class="w sc" id="axis"></div><div class="w"><small>Výška sloupce a číslo = pořadí v Poháru konstruktérů (vyhlašuje se od roku 1958). Sytě mistrovské sezony, barvy podle zbarvení vozů. Sezony přepínají i šipky ← →.</small></div></section>
+
+<style>
+#sea{padding-block:26px 40px}
+.top{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.top>div{flex:1}
+#yr{font-size:clamp(44px,8vw,76px);color:var(--red);line-height:.85;flex:none}
+.top h2{font-size:clamp(22px,3.4vw,34px);display:flex;align-items:center;gap:12px}#et .tag{font-size:17px}#et .own{width:64px;height:40px}
+#en{margin:5px 0 0;color:var(--mut)}
+.ar{flex:none;width:48px;height:48px;border:2px solid var(--line);border-radius:0 12px 0 12px;font-size:20px}
+.ar:hover:not(:disabled){background:#fff;color:#000;border-color:#fff}.ar:disabled{opacity:.3;cursor:default}
+#ys{display:inline-block;font-weight:600;padding:6px 0}
+#cars{display:flex;gap:8px;margin-bottom:14px}
+#cars button{flex:none;min-height:44px;padding:0 16px;background:var(--pan2);font-weight:600}
+#cars button[aria-pressed=true]{background:#fff;color:#000}
+.g{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px}
+#gal{position:relative;border-top:6px solid var(--red);border-right:6px solid var(--red);border-radius:0 34px 0 0;overflow:hidden;background:var(--pan)}
+#st{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#st::-webkit-scrollbar{display:none}
+#st>*{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:16/10;background:var(--pan)}
+#st img{width:100%;height:100%;object-fit:cover}
+.no{display:flex;flex-direction:column;justify-content:center;padding:8%;background:repeating-linear-gradient(118deg,var(--pan) 0 34px,#1b1b24 34px 68px)}
+.no .f{font-size:clamp(26px,5vw,52px)}
+#gal .n{position:absolute;bottom:46px;width:48px;height:48px;background:rgba(10,10,12,.82);font-size:20px}
+#gal .n:hover{background:var(--red);color:var(--on2)}#gp{right:48px}#gn{right:0}
+#cap{padding:9px 14px;font-size:13px;color:var(--mut);background:var(--bg);height:46px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#th{display:flex;gap:8px;margin-top:8px}
+#th button{flex:0 0 112px;height:68px;opacity:.6;border-bottom:4px solid transparent}#th button:hover{opacity:1}
+#th button[aria-current=true]{opacity:1;border-color:var(--red)}#th img{width:100%;height:100%;object-fit:cover}
+#facts{background:var(--pan);padding:20px;align-self:start}
+#facts h2{font-size:20px}
+#num{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;margin:14px 0 18px}
+#num div{display:flex;flex-direction:column-reverse;justify-content:flex-end}#num dt{font-size:13px;color:var(--mut)}#num dd{margin:0;font-size:27px}
+#num .r dd{color:var(--red)}
+#spec{margin:12px 0 0}#spec div{border-top:1px solid var(--line);padding:7px 0}
+#spec dt{font-size:13px;color:var(--mut)}#spec dd{margin:0;line-height:1.35}
+#facts>a{display:inline-block;margin-top:8px;padding:8px 0}
+#note{margin:18px 0 0;padding:14px 18px;background:var(--pan);max-width:none}
+@media(max-width:900px){.g{grid-template-columns:minmax(0,1fr)}#num{grid-template-columns:repeat(6,1fr)}#spec{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}}
+@media(max-width:600px){.w{padding-inline:16px}#num{grid-template-columns:repeat(3,1fr)}.top{flex-wrap:wrap;gap:12px}.top>div{order:4;flex:0 0 100%}#yr{margin-right:auto}#brand{font-size:15px;white-space:normal;text-align:left;line-height:1.1}#lang{width:62px;padding:0 4px}header .w{gap:10px}#pick{padding:0 14px}#tot button{padding-inline:12px}}
+</style>
+<main id="main" hidden><section id="sea" class="w">
+<div class="top"><span class="f" id="yr">1995</span><div><h2><span id="et"></span><span id="cn"></span></h2><p id="en"></p><a id="ys" href="#"></a></div><button class="ar" id="py" aria-label="Předchozí sezona">←</button><button class="ar" id="ny" aria-label="Další sezona">→</button></div>
+<div id="cars" class="sc" role="group" aria-label="Vozy v sezoně"></div>
+<div class="g"><div><div id="gal"><div id="st" tabindex="0" aria-label="Galerie vozu"></div><button class="n" id="gp" aria-label="Předchozí fotka">‹</button><button class="n" id="gn" aria-label="Další fotka">›</button><div id="cap"></div></div><div id="th" class="sc"></div></div>
+<aside id="facts"><h2>Sezona týmu</h2><dl id="num"></dl><h2 id="sn"></h2><dl id="spec"></dl><a id="wk" target="_blank" rel="noopener">Článek o voze na Wikipedii</a></aside></div>
+<p id="note"></p></section>
+
+<style>
+#drv{background:#fff;color:#0a0a0c;padding-block:34px 38px}
+#drv h2,#res h2{font-size:clamp(24px,3vw,32px);margin-bottom:16px}
+#dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.d{display:grid;grid-template-columns:112px 1fr;background:#f0f0f3;border-top:4px solid #0a0a0c;border-right:4px solid #0a0a0c;border-radius:0 22px 0 0;overflow:hidden}
+.d.m{border-color:var(--red)}
+.ph{background:#0a0a0c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative;min-height:176px;cursor:pointer;overflow:hidden}
+.ph:focus-within{outline:3px solid var(--red);outline-offset:-3px}
+.ph::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(118deg,transparent 0 16px,color-mix(in srgb,var(--red) 50%,transparent) 16px 22px)}
+.ph .f{font-size:44px;position:relative}.ph small{position:relative;font-size:13px;text-decoration:underline;background:#0a0a0c;padding:1px 6px}
+.ph input{position:absolute;opacity:0;inset:0;cursor:pointer;width:100%}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.ph.has{justify-content:flex-end;align-items:flex-start;gap:0;padding:0}.ph.has::before{z-index:1;background:linear-gradient(transparent 45%,rgba(10,10,12,.85))}
+.ph.has .f{z-index:2;font-size:46px;line-height:1;padding:0 0 8px 10px;color:var(--red);text-shadow:0 0 3px #000,0 2px 8px #000}
+.ph.has small{z-index:2;position:absolute;top:0;right:0;opacity:0}.ph.has:hover small,.ph.has:focus-within small{opacity:1}.ph.has input{z-index:3}
+.d>div{padding:12px 14px}
+.d h3{font-size:19px;font-stretch:105%;overflow-wrap:anywhere}.d h3 small{display:block;font:600 14px "Titillium Web",Arial,sans-serif}
+.d p{margin:6px 0 0;font-size:14px;line-height:1.4}.d .c{color:#4b4b57}
+.d .k{display:inline-block;background:var(--red);color:var(--on2);font-weight:700;padding:1px 10px;transform:skewX(-12deg)}
+.d a{font-weight:600}
+#dn{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;font-size:14px;margin-top:18px;color:#4b4b57}#dn p{margin:0;flex:1 1 300px}#im{background:var(--red);color:var(--on2);font-weight:700;font-size:16px;min-height:48px;padding:0 20px;border-radius:0 14px 0 14px}#im:hover{background:#0a0a0c;color:#fff}
+#res{padding-block:34px 44px}
+table{border-collapse:separate;border-spacing:3px;font-size:14px}
+th{font-weight:600;color:var(--mut);font-size:13px;padding:4px}
+td{min-width:40px;height:36px;text-align:center;background:var(--pan);color:var(--mut)}
+td.w1{background:var(--red);color:var(--on2);font-weight:700}td.p1{background:#fff;color:#000;font-weight:700}td.b1{background:#4a4a58;color:#fff}td.x{background:none;color:#92929f;font-size:13px}
+tbody th{position:sticky;left:0;background:var(--bg);text-align:left;color:#fff;white-space:nowrap;padding-right:12px;font-size:14px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:12px}
+footer{border-top:6px solid var(--red);padding-block:22px 34px;font-size:14px;color:var(--mut)}footer p{margin:0 0 6px;max-width:95ch}
+</style>
+<section id="drv"><div class="w"><h2 id="dh">Jezdci</h2><div id="dl"></div><div id="dn"><button id="im">Nahrát fotky a loga hromadně</button><p>Jednu fotku můžete přetáhnout přímo na kartu jezdce. Vlastní obrázky se uloží jen ve vašem prohlížeči a ukážou se ve všech sezonách. Barevné štítky týmů jsou vlastní návrh, ne oficiální loga. Barvy stránky jsou přibližné.</p></div></div></section>
+<section id="res" class="w"><h2>Výsledky po závodech</h2><div class="sc"><table id="tb"></table></div><div class="key"><span>DNF = nedojel</span><span>DNQ, DNPQ = nekvalifikoval se</span><span>DNS = neodstartoval</span><span>DSQ, EX = vyloučen</span><span>NC = neklasifikován</span></div></section></main>
+<footer><div class="w"><p>Výsledky, jezdci a návaznost týmů: databáze <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener">F1DB</a> (CC BY 4.0). Technické údaje: anglická Wikipedie (CC BY-SA 4.0). Fotky: Wikimedia Commons, autor a licence jsou u každého snímku; snímky jsou zmenšené.</p><p>Neoficiální fanouškovský projekt bez vazby na Formuli 1 ani týmy.</p></div></footer>
+
+<style>
+dialog{border:0;padding:0;color:#fff;background:var(--bg);max-width:none;max-height:none}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+#pd{width:min(1000px,100vw);height:min(820px,100%);border-top:6px solid var(--red)}
+#pd[open]{display:flex;flex-direction:column}
+.ph2{display:flex;gap:10px;padding:16px 20px}
+#q{flex:1;height:48px;font-size:17px;background:var(--pan2);border:2px solid var(--line);color:#fff;padding:0 14px;font-family:inherit}
+.cl{width:48px;height:48px;background:var(--pan2);font-size:22px;flex:none}.cl:hover{background:var(--red);color:var(--on2)}
+#pl{overflow-y:auto;padding:0 20px 20px;flex:1}
+#pl h2{font-size:18px;margin:16px 0 8px}
+#pl div{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+#pl button{text-align:left;background:var(--pan);padding:11px 14px;border-left:0;min-height:62px}
+#pl button:hover{background:var(--red);color:var(--on2)}#pl button:hover span:not(.tag){color:inherit}
+#pl .tag{float:right;margin-left:10px;color:inherit}#pl b{display:block;font-size:17px;line-height:1.25}#pl span:not(.tag){font-size:14px;color:var(--mut);display:block;line-height:1.35}
+#lb{width:100vw;height:100%;background:#000}
+#lb[open]{display:flex;flex-direction:column}
+#li{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}#li img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
+#lb footer{border:0;display:flex;gap:10px;align-items:center;padding:12px 16px}#lt{flex:1;font-size:14px;overflow-wrap:anywhere}
+</style>
+<dialog id="pd" aria-label="Výběr týmu"><div class="ph2"><input id="q" type="search" placeholder="Hledat tým, třeba Benetton nebo Minardi" aria-label="Hledat tým" autocomplete="off"><button class="cl" id="pc" aria-label="Zavřít">×</button></div><div id="pl" style="display:block"></div></dialog>
+<style>
+#id{width:min(620px,100vw);max-height:min(760px,100%);border-top:6px solid var(--red);padding:20px}
+#id header{border:0;display:flex;align-items:center;gap:12px;justify-content:space-between}#id h2{font-size:24px}
+#dz{display:block;position:relative;border:2px dashed #7a7a88;padding:26px 18px;text-align:center;font-weight:700;margin:14px 0;cursor:pointer}#dz:hover,#dz:focus-within{border-color:#fff;background:var(--pan2)}
+#dz input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#is{overflow-wrap:anywhere}#il{list-style:none;padding:0;margin:0}#il li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);min-height:44px}#il button{text-decoration:underline;min-height:44px;padding:0 8px}
+</style>
+<dialog id="id" aria-label="Vlastní fotky a loga"><header><h2>Vlastní fotky a loga</h2><button class="cl" id="ic" aria-label="Zavřít">×</button></header><p>Vyberte najednou, kolik obrázků chcete. Přiřadí se podle názvu souboru, třeba <b>Michael Schumacher.jpg</b> nebo <b>Benetton.png</b>.</p><label id="dz">Vybrat obrázky nebo je sem přetáhnout<input type="file" id="if" accept="image/*" multiple aria-label="Vybrat obrázky"></label><p id="is" role="status"></p><ul id="il"></ul></dialog>
+<dialog id="lb" aria-label="Zvětšená fotka"><div id="li"></div><footer><span id="lt"></span><button class="cl" id="lp" aria-label="Předchozí fotka">‹</button><button class="cl" id="ln" aria-label="Další fotka">›</button><button class="cl" id="lc" aria-label="Zavřít">×</button></footer></dialog>
+<script src="app.js"></script>
+</body></html>
