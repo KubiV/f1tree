@@ -30,6 +30,8 @@ Aplikace je napsaná v čistém **HTML, CSS a Vanilla JavaScriptu** bez build kr
 ├── favicon.svg     # Ikona aplikace
 ├── data/           # Statická data (base.json, seasons.json, years.json, photos.json)
 ├── lang/           # Překlady (de.json, en.json, es.json, fr.json)
+├── scripts/        # Skript pro aktualizaci dat z F1DB (update-f1db.mjs)
+├── .github/        # GitHub Actions workflow pro týdenní aktualizaci F1DB
 ├── vercel.json     # Hlavičky pro kešování JSON souborů na Vercelu
 └── .vercelignore   # Soubory vyloučené z nasazení
 ```

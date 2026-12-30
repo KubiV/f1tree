@@ -1,4 +1,6 @@
-# Velké lokální balíčky fotek (~107 MB) – fotky se nyní načítají dynamicky z Wikimedia Commons
+# Velké lokální balíčky fotek (~103 MB) – fotky se nyní načítají dynamicky z Wikimedia Commons
 p/
 t/
+scripts/
+.github/
 .DS_Store

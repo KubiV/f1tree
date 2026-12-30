@@ -211,7 +211,7 @@ const pal=(c,y,co)=>{let p=PAL[c]?.filter(x=>x[0]<=y).pop()?.slice(1);
 function theme(){const p=pal(S.c,S.y,T.co),r=document.documentElement.style;for(const[k,v]of Object.entries({'--band':p.m,'--two':p.s,'--on':p.o,'--red':p.h,'--on2':p.oh}))r.setProperty(k,v);return p}
 const dark=c=>{const x=c.length<5?c.slice(1).replace(/./g,'$&$&'):c.slice(1),n=parseInt(x,16);return (n>>16)*.3+(n>>8&255)*.59+(n&255)*.11<140};
 const tag=(c,n,p)=>{let [k,b,s]=TAG[c]||[n.normalize('NFD').replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase(),'#3a3a46','#e10600'];if(p)[b,s]=[p.m,p.s];return`<span class="tag" data-c="${esc(c)}" style="--b:${b};--s:${s};color:${dark(b)?'#fff':'#0a0a0c'}" aria-hidden="true"><i>${k}</i></span>`};
-const applyLogo=(t,u)=>{if(!u||t.querySelector('img'))return;const i=new Image;i.decoding='async';i.loading='lazy';i.alt='';i.onload=()=>{if(t.isConnected&&!t.querySelector('img')){t.classList.add('own');t.replaceChildren(i)}};i.src=u};
+const applyLogo=(t,u)=>{if(!u||t.querySelector('img'))return;const i=new Image;i.decoding='async';i.alt='';i.onload=()=>{if(t.isConnected&&!t.querySelector('img')){t.classList.add('own');t.replaceChildren(i)}};i.src=u};
 const logos=async root=>{
   const els=[...root.querySelectorAll('.tag[data-c]')];if(!els.length)return;
   const need=[];
@@ -335,7 +335,8 @@ async function setLang(l,first){
   const y=scrollY;drawNow();if(VIEW==='team'){const k=open;drawTeam();drawSeason();detail(k)}else if(VIEW==='season'){const i=sr,s=[...sel];drawSea();sr=i;sel=s;drawProg()}else if(VIEW==='driver'){driver(did,dy)}else if(VIEW==='stats'){drawStats()}else home(0,mode);
   $('now').querySelectorAll('button').forEach(b=>b.dataset.home&&b.setAttribute('aria-current',VIEW==='home'?b.dataset.home===mode:b.dataset.home===(VIEW==='stats'?'stats':VIEW==='season'?'season':VIEW==='driver'?'drivers':'')));
   if($('id').open)saved();scrollTo(0,y)}
-const route=()=>{if(location.hash==='#statistiky')return stats();const z=sez();if(z)return season(+z[1],0,D.drivers[z[2]]?z[2]:null);const p=parse(location.hash),m=/^#jezdec-(.+)$/.exec(location.hash);if(p)return go(...p);if(m)return driver(m[1]);home(0,location.hash==='#jezdci'?'drivers':location.hash==='#muj-vyber'?'mine':'teams')};
+const parseDrv=h=>{let m=/^#?jezdec-(.+)-(\d{4})$/.exec(h||'');if(m&&D.drivers[m[1]])return[m[1],+m[2]];m=/^#?jezdec-(.+)$/.exec(h||'');return m?[m[1],0]:null};
+const route=()=>{if(location.hash==='#statistiky')return stats();const z=sez();if(z)return season(+z[1],0,D.drivers[z[2]]?z[2]:null);const p=parse(location.hash),m=parseDrv(location.hash);if(p)return go(...p);if(m)return driver(...m);home(0,location.hash==='#jezdci'?'drivers':location.hash==='#muj-vyber'?'mine':'teams')};
 
 
 // ---- můj výběr: vlastní týmy a jezdci na společné ose, uložené v prohlížeči
@@ -423,7 +424,7 @@ function drawProg(){
   // pořadí po vybraném závodě; po posledním platí oficiální konečné pořadí
   const at=x=>x[2][Math.min(sr,m-1)]??0,T0=fin?L:[...L].sort((a,b)=>at(b)-at(a)),mx=Math.max(1,...L.map(at)),V=sall?T0:T0.filter((x,i)=>i<10||sel.includes(x[0]));
   $('stt').textContent=m?(fin?_('Konečné pořadí'):_('Pořadí po závodě {0} z {1}',sr+1,m)):_('Sezona ještě nezačala');
-  $('stl').innerHTML=V.map(x=>{const q=sel.indexOf(x[0]),i=T0.indexOf(x);const nm=sname(x[0]),tr=sk==='t'&&yrows(sy).find(z=>z.r.c===x[0].split('|')[0]),hr=sk==='d'?'jezdec-'+x[0]:tr?tr.t.i+'-'+sy:'';return`<li data-k="${esc(x[0])}" class="${q>=0?'on':''}" style="--c:${q>=0?SER[q]:'#6b6b7a'}"><button aria-pressed="${q>=0}" aria-label="${_('Zvýraznit v grafu')}: ${esc(nm)}" title="${_('Zvýraznit v grafu')}"><s></s>${fin?(+x[1]?x[1]+'.':x[1]==='–'?'–':_('vyl.')):i+1+'.'}</button><a href="#${esc(hr)}">${esc(nm)}</a><em><u style="width:${at(x)/mx*100}%"></u></em><span>${nf(at(x))}</span></li>`}).join('');
+  $('stl').innerHTML=V.map(x=>{const q=sel.indexOf(x[0]),i=T0.indexOf(x);const nm=sname(x[0]),tr=sk==='t'&&yrows(sy).find(z=>z.r.c===x[0].split('|')[0]),hr=sk==='d'?'jezdec-'+x[0]+'-'+sy:tr?tr.t.i+'-'+sy:'';return`<li data-k="${esc(x[0])}" class="${q>=0?'on':''}" style="--c:${q>=0?SER[q]:'#6b6b7a'}"><button aria-pressed="${q>=0}" aria-label="${_('Zvýraznit v grafu')}: ${esc(nm)}" title="${_('Zvýraznit v grafu')}"><s></s>${fin?(+x[1]?x[1]+'.':x[1]==='–'?'–':_('vyl.')):i+1+'.'}</button><a href="#${esc(hr)}">${esc(nm)}</a><em><u style="width:${at(x)/mx*100}%"></u></em><span>${nf(at(x))}</span></li>`}).join('');
   $('stm').hidden=T0.length<=V.length&&!sall;$('stm').textContent=sall?_('Jen prvních 10'):_('Všech {0}',T0.length);
   chart();raceBox()}
 function chart(){
@@ -442,7 +443,7 @@ function raceBox(){
   const Z=years[sy],r=Z.r[sr],A=yrows(sy),R=A.flatMap(a=>a.r.d.map(o=>({o,a,v:o.r[sr]}))).filter(x=>x.v!==''&&x.v!=null).sort((a,b)=>(+a.v||999)-(+b.v||999)),nm=i=>i?`<button class="tx" data-d="${esc(i)}">${esc(D.drivers[i]?.n||i)}</button>`:'–';
   $('rb').innerHTML=`<h3>${sr+1}. ${esc(gp(r[0]))}</h3><p>${dstr(r[1])}, ${esc(r[2])}${r[5]?', '+pl(r[5],'kolo','kola','kol'):''}</p><p>${_('Pole position:')} ${nm(r[3])}<br>${_('Nejrychlejší kolo:')} ${nm(r[4])}</p>${R.length?`<ol>${R.map(x=>`<li style="--c:${pal(x.a.r.c,sy,x.a.t.co).h}"${x.o.i===shi?' class="hi"':''}><i>${+x.v?x.v+'.':esc(x.v)}</i><button class="tx" data-d="${esc(x.o.i)}">${esc(D.drivers[x.o.i].n)}</button><button class="tx" data-l="${esc(x.a.t.i)}">${esc(x.a.r.n)}</button></li>`).join('')}</ol>`:'<p>'+_('Výsledky zatím nejsou k dispozici.')+'</p>'}`}
 function bindSea(){
-  const nav=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d)location.hash='jezdec-'+b.dataset.d;else if(b.dataset.l)go(b.dataset.l,sy)};
+  const nav=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d)location.hash='jezdec-'+b.dataset.d+'-'+sy;else if(b.dataset.l)go(b.dataset.l,sy)};
   for(const i of['champs','grid','rb'])$(i).addEventListener('click',nav);
   $('sys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)season(+b.dataset.y,1,shi)});
   $('sprev').onclick=()=>season(sy-1,1,shi);$('snext').onclick=()=>season(sy+1,1,shi);
@@ -462,7 +463,7 @@ function driver(id,y){
   const d=D.drivers[id],l=careers()[id];if(!l)return home(0,'drivers');
   setView('driver');did=id;dkOpen=null;$('ddet').hidden=true;
   $('now').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.home==='drivers'));
-  const best=l.find(e=>e.o.m)||[...l].sort((a,b)=>b.o.w-a.o.w||b.o.t-a.o.t||a.y-b.y)[0];dy=y||best.y;
+  const best=l.find(e=>e.o.m)||[...l].sort((a,b)=>b.o.w-a.o.w||b.o.t-a.o.t||a.y-b.y)[0];dy=(y&&l.some(e=>e.y===y))?y:best.y;
   $('dnm').textContent=d.n;pageStar('dst','d:'+id);
   const ti=D.teams;$('dsub').innerHTML=`${esc(d.c)}${d.b?', * '+d.b.slice(0,4):''}${d.x?', † '+d.x.slice(0,4):''}${d.k?` · <a href="${esc(wl(d.k[0],d.k[1]))}" target="_blank" rel="noopener">${_('Wikipedie')}</a>`:''}`;
   $('dph').dataset.d=id;$('dph').className='ph';$('dph').innerHTML=`<span class="f">${esc(d.a||'')}</span><small>${_('Přidat fotku')}</small><input type="file" accept="image/*" aria-label="${_('Přidat fotku')}: ${esc(d.n)}">`;
@@ -476,6 +477,7 @@ function driver(id,y){
   logos($('dp'));drawDriver();scrollTo(0,0)}
 function drawDriver(){
   const l=dl(),E=l.filter(e=>e.y===dy),e0=[...E].sort((a,b)=>b.o.s-a.o.s)[0],p=pal(e0.r.c,dy,e0.co),st=document.documentElement.style,ys=[...new Set(l.map(e=>e.y))],i=ys.indexOf(dy);
+  try{history.replaceState(null,'','#jezdec-'+did+'-'+dy)}catch{}
   for(const[k,v]of Object.entries({'--band':p.m,'--two':p.s,'--on':p.o,'--red':p.h,'--on2':p.oh}))st.setProperty(k,v);
   $('daxis').querySelectorAll('.y').forEach(b=>{const c=+b.dataset.y===dy;b.setAttribute('aria-current',c);if(c){const a=$('daxis');a.scrollLeft=b.offsetLeft-a.offsetLeft-a.clientWidth/2}});
   $('dchain').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',dy>=+b.dataset.y&&dy<=+b.dataset.z));
@@ -503,7 +505,7 @@ function bindDrv(){
   for(const i of['daxis','dchain'])$(i).addEventListener('click',e=>{const b=e.target.closest('button');if(b){dy=+b.dataset.y;drawDriver()}});
   $('dtot').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)dDet(dkOpen===b.dataset.k?null:b.dataset.k)});
   $('ddet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)dDet(null);else if(b.dataset.y){dy=+b.dataset.y;drawDriver();$('dsec').scrollIntoView()}});
-  $('dse').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d)location.hash='jezdec-'+b.dataset.d;else if(b.dataset.l)go(b.dataset.l,dy)});
+  $('dse').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d)location.hash='jezdec-'+b.dataset.d+'-'+dy;else if(b.dataset.l)go(b.dataset.l,dy)});
   $('dpy').onclick=()=>dstep(-1);$('dny').onclick=()=>dstep(1);
   $('dph').addEventListener('change',e=>{const f=e.target.files?.[0];e.target.value='';if(f?.type.startsWith('image/'))setOwn(did,f).then(()=>put($('dph'),own[did]))})}
 
@@ -514,7 +516,7 @@ const STT=[['champ','Mistři po sezonách'],['wins','Vítězové závodů'],['dr
 const MET=[['m','Tituly'],['w','Výhry'],['p','Pódia'],['q','Pole position'],['f','Nejrychlejší kola'],['s','Starty']];
 const age=(b,d)=>{const x=new Date(b),y=new Date(d);let a=y.getFullYear()-x.getFullYear();const l=new Date(x);l.setFullYear(x.getFullYear()+a);if(l>y){a--;l.setFullYear(x.getFullYear()+a)}return[a,Math.round((y-l)/864e5),y-x]};
 const code=i=>D.drivers[i].a||D.drivers[i].l.slice(0,3).toUpperCase();
-const seaBtn=y=>`<button class="yb" data-s="${y}">${y}</button>`,drvA=i=>`<a href="#jezdec-${esc(i)}">${esc(D.drivers[i].n)}</a>`;
+const seaBtn=y=>`<button class="yb" data-s="${y}">${y}</button>`,drvA=(i,y)=>`<a href="#jezdec-${esc(i)}${y?'-'+y:''}">${esc(D.drivers[i].n)}</a>`;
 async function stats(push){
   setView('stats');if(push)location.hash='statistiky';
   for(const k of['--band','--two','--on','--red','--on2'])document.documentElement.style.removeProperty(k);
@@ -531,7 +533,7 @@ function run(L,key){const o=[];for(const x of L){const k=key(x);if(!k)continue;c
 function sChamp(){const C=champs(),n=C.length,bar=(R,name,co)=>`<div class="lin">${R.map(r=>`<button data-s="${r.a}" style="flex:${r.b-r.a+1};background:${co(r).m};color:${co(r).o}" title="${esc(name(r))} ${r.a===r.b?r.a:r.a+'–'+r.b}"><span>${esc(r.b-r.a>1?name(r):r.b-r.a?name(r).slice(0,5):name(r).slice(0,3).toUpperCase())}</span></button>`).join('')}</div>`;
   const dr=run(C,x=>x.d?.[0]),te=run(C.filter(x=>x.k),x=>x.k[0].split('|')[0]);
   return`<p class="sc-h">${_('Linie mistrů: každý dílek je jedna sezona nebo nepřerušená řada titulů.')}</p><div class="sc"><div class="lw"><small>${_('Jezdci')}</small>${bar(dr,r=>D.drivers[r.k].l,r=>pal(r.x.a.r.c,r.a,r.x.a.t.co))}<small>${_('Týmy')}</small><div class="lin"><i style="flex:${C.filter(x=>!x.k).length}"></i>${bar(te,r=>r.x.n,r=>pal(r.k,r.a,r.x.t.t.co)).slice(17,-6)}</div><div class="lin yrs">${C.filter(x=>x.y%10===0).map(x=>`<b style="left:${(x.y-C[0].y)/n*100}%">${x.y}</b>`).join('')}</div></div></div>
-  <div class="sc"><table class="ct"><thead><tr><th>${_('Sezona')}</th><th>${_('Mistr světa')}</th><th>${_('Tým')}</th><th>${_('Výhry')}</th><th>${_('body')}</th><th>${_('Pohár konstruktérů')}</th></tr></thead><tbody>${[...C].reverse().map(x=>`<tr><th scope="row">${seaBtn(x.y)}</th><td>${x.d?drvA(x.d[0]):'–'}</td><td>${x.a?`${tag(x.a.r.c,x.a.r.n,pal(x.a.r.c,x.y,x.a.t.co))} <a href="#${esc(x.a.t.i)}-${x.y}">${esc(x.a.r.n)}</a>`:'–'}</td><td>${x.w??'–'} / ${x.r}</td><td>${x.d?nf(x.d[2][x.d[2].length-1]):'–'}</td><td>${x.t?`${tag(x.t.r.c,x.n,pal(x.t.r.c,x.y,x.t.t.co))} <a href="#${esc(x.t.t.i)}-${x.y}">${esc(x.n)}</a>`:'–'}</td></tr>`).join('')}</tbody></table></div>`}
+  <div class="sc"><table class="ct"><thead><tr><th>${_('Sezona')}</th><th>${_('Mistr světa')}</th><th>${_('Tým')}</th><th>${_('Výhry')}</th><th>${_('body')}</th><th>${_('Pohár konstruktérů')}</th></tr></thead><tbody>${[...C].reverse().map(x=>`<tr><th scope="row">${seaBtn(x.y)}</th><td>${x.d?drvA(x.d[0],x.y):'–'}</td><td>${x.a?`${tag(x.a.r.c,x.a.r.n,pal(x.a.r.c,x.y,x.a.t.co))} <a href="#${esc(x.a.t.i)}-${x.y}">${esc(x.a.r.n)}</a>`:'–'}</td><td>${x.w??'–'} / ${x.r}</td><td>${x.d?nf(x.d[2][x.d[2].length-1]):'–'}</td><td>${x.t?`${tag(x.t.r.c,x.n,pal(x.t.r.c,x.y,x.t.t.co))} <a href="#${esc(x.t.t.i)}-${x.y}">${esc(x.n)}</a>`:'–'}</td></tr>`).join('')}</tbody></table></div>`}
 const winners=y=>{const A=yrows(y);return years[y].r.map((r,i)=>A.flatMap(a=>a.r.d.filter(o=>o.r[i]===1).map(o=>({i:o.i,a})))[0]||null)};
 function sWins(){const Y=Object.keys(years).map(Number).reverse(),mx=Math.max(...Y.map(y=>years[y].r.length));
   return`<p class="sc-h">${_('Každý řádek je sezona, každé políčko jeden závod: zkratka vítěze v barvách jeho vozu.')}</p><div class="sc mx"><table class="wt"><thead><tr><th></th>${Array.from({length:mx},(_x,i)=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody>${Y.map(y=>`<tr><th scope="row">${seaBtn(y)}</th>${winners(y).map((w,i)=>{if(!w)return'<td></td>';const p=pal(w.a.r.c,y,w.a.t.co);return`<td><button data-s="${y}" data-r="${i}" style="background:${p.m};color:${p.o};border-color:${p.s}" title="${esc(gp(years[y].r[i][0]))} ${y}: ${esc(D.drivers[w.i].n)}, ${esc(w.a.r.n)}">${esc(code(w.i))}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
@@ -548,13 +550,13 @@ function sTeam(){let L;const col=(r,c)=>({m:r.m?1:0,s:r.s,w:r.w,p:r.p,q:r.q,f:r.
   return`<div class="ctl"><button data-by="line" aria-pressed="${stBy==='line'}">${_('Celé linie týmů')}</button><button data-by="name" aria-pressed="${stBy!=='line'}">${_('Podle jména')}</button></div>${chips(stK,'t')}${board(L,stK)}`}
 function sRec(){const C=careers(),yl=Object.keys(years).map(Number),W=yl.flatMap(y=>winners(y).map((w,i)=>w&&({...w,y,d:years[y].r[i][1],g:years[y].r[i][0]}))).filter(Boolean);
   const top=(L,n=5)=>L.slice(0,n),li=(t,L,s)=>`<section class="rc"><h3>${_(t)}</h3><ol>${L.map(x=>`<li><b class="f">${x[0]}</b><div>${x[1]}<small>${x[2]}</small></div></li>`).join('')}</ol>${s?`<p>${s}</p>`:''}</section>`;
-  const SR=Object.entries(C).flatMap(([i,l])=>{const m={};for(const e of l){const x=m[e.y]??={y:e.y,w:0,p:0,q:0};x.w+=e.o.w;x.p+=e.o.p;x.q+=e.o.q}return Object.values(m).map(x=>({i,...x}))}),sea=k=>top([...SR].sort((a,b)=>b[k]-a[k]||a.y-b.y)).map(x=>[x[k],drvA(x.i),seaBtn(x.y)]);
+  const SR=Object.entries(C).flatMap(([i,l])=>{const m={};for(const e of l){const x=m[e.y]??={y:e.y,w:0,p:0,q:0};x.w+=e.o.w;x.p+=e.o.p;x.q+=e.o.q}return Object.values(m).map(x=>({i,...x}))}),sea=k=>top([...SR].sort((a,b)=>b[k]-a[k]||a.y-b.y)).map(x=>[x[k],drvA(x.i,x.y),seaBtn(x.y)]);
   let st=[],cur=null;for(const w of W){if(cur&&cur.i===w.i){cur.n++;cur.e=w}else{cur={i:w.i,n:1,s:w,e:w};st.push(cur)}}
-  const ag=(L,r)=>top([...L].sort((a,b)=>r*(a.ag[2]-b.ag[2]))).map(x=>[x.ag[0],drvA(x.i),_('{0} let a {1} dní',x.ag[0],x.ag[1])+', '+esc(x.g?gp(x.g)+' ':'')+x.y]);
+  const ag=(L,r)=>top([...L].sort((a,b)=>r*(a.ag[2]-b.ag[2]))).map(x=>[x.ag[0],drvA(x.i,x.y),_('{0} let a {1} dní',x.ag[0],x.ag[1])+', '+esc(x.g?gp(x.g)+' ':'')+x.y]);
   const fw={};for(const w of W)if(!fw[w.i]&&D.drivers[w.i].b)fw[w.i]={...w,ag:age(D.drivers[w.i].b,w.d)};const lw=[...new Map(W.filter(w=>D.drivers[w.i].b).map(w=>[w.i,{...w,ag:age(D.drivers[w.i].b,w.d)}])).values()];
   const ch=champs().filter(c=>c.d&&D.drivers[c.d[0]].b).map(c=>{const Z=years[c.y],r=Z.r[Z.r.length-1];return{i:c.d[0],y:c.y,ag:age(D.drivers[c.d[0]].b,r[1])}}),fc=[...new Map([...ch].reverse().map(c=>[c.i,c])).values()];
   const pc=Object.entries(D.drivers).filter(([i,d])=>d.s>=20&&d.w).sort((a,b)=>b[1].w/b[1].s-a[1].w/a[1].s),no=Object.entries(D.drivers).filter(([,d])=>!d.w).sort((a,b)=>b[1].s-a[1].s),TR2=D.teams.filter(t=>t.g!=='indy').flatMap(t=>byT[t.i].map(r=>({t,r}))).sort((a,b)=>b.r.w-a.r.w||a.r.s-b.r.s);
-  return`<div class="rcs">${li('Nejvíc výher v sezoně',sea('w'))}${li('Nejvíc pole position v sezoně',sea('q'))}${li('Nejvíc pódií v sezoně',sea('p'))}${li('Nejdelší vítězná série',top(st.sort((a,b)=>b.n-a.n)).map(x=>[x.n,drvA(x.i),`${esc(gp(x.s.g))} ${x.s.y} – ${esc(gp(x.e.g))} ${x.e.y}`]),_('Počítají se po sobě jdoucí závody mistrovství světa.'))}${li('Nejvíc výher týmu v sezoně',top(TR2).map(x=>[x.r.w,`<a href="#${esc(x.t.i)}-${x.r.y}">${esc(x.r.n)} ${x.r.y}</a>`,_('ze {0} závodů',x.r.s)]))}${li('Nejmladší vítězové závodu',ag(Object.values(fw),1))}${li('Nejstarší vítězové závodu',ag(lw,-1))}${li('Nejmladší mistři světa',ag(fc,1),_('Věk v den posledního závodu sezony.'))}${li('Nejvyšší podíl výher',top(pc).map(([i,d])=>[Math.round(d.w/d.s*100)+' %',drvA(i),`${pl(d.w,'výhra','výhry','výher')}, ${pl(d.s,'start','starty','startů')}`]),_('Jezdci s nejméně 20 starty.'))}${li('Nejvíc startů bez výhry',top(no).map(([i,d])=>[d.s,drvA(i),pl(d.p,'pódium','pódia','pódií')]))}</div>`}
+  return`<div class="rcs">${li('Nejvíc výher v sezoně',sea('w'))}${li('Nejvíc pole position v sezoně',sea('q'))}${li('Nejvíc pódií v sezoně',sea('p'))}${li('Nejdelší vítězná série',top(st.sort((a,b)=>b.n-a.n)).map(x=>[x.n,drvA(x.i,x.e.y),`${esc(gp(x.s.g))} ${x.s.y} – ${esc(gp(x.e.g))} ${x.e.y}`]),_('Počítají se po sobě jdoucí závody mistrovství světa.'))}${li('Nejvíc výher týmu v sezoně',top(TR2).map(x=>[x.r.w,`<a href="#${esc(x.t.i)}-${x.r.y}">${esc(x.r.n)} ${x.r.y}</a>`,_('ze {0} závodů',x.r.s)]))}${li('Nejmladší vítězové závodu',ag(Object.values(fw),1))}${li('Nejstarší vítězové závodu',ag(lw,-1))}${li('Nejmladší mistři světa',ag(fc,1),_('Věk v den posledního závodu sezony.'))}${li('Nejvyšší podíl výher',top(pc).map(([i,d])=>[Math.round(d.w/d.s*100)+' %',drvA(i),`${pl(d.w,'výhra','výhry','výher')}, ${pl(d.s,'start','starty','startů')}`]),_('Jezdci s nejméně 20 starty.'))}${li('Nejvíc startů bez výhry',top(no).map(([i,d])=>[d.s,drvA(i),pl(d.p,'pódium','pódia','pódií')]))}</div>`}
 function bindStats(){
   $('stt0').addEventListener('click',e=>{const b=e.target.closest('button');if(b){stT=b.dataset.k;stAll=false;drawStats()}});
   $('stb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
@@ -588,7 +590,7 @@ function detail(k){
   open=k;$('tot').querySelectorAll('button').forEach(b=>b.setAttribute('aria-expanded',b.dataset.k===k));
   $('det').hidden=!k;if(!k)return;
   const L=seasons(T.i),sum=(f)=>{const m={};for(const r of L)for(const o of r.d)if(f(o)){const x=m[o.i]??={n:0,y:[]};x.n+=f(o);x.y.push(r.y)}return Object.entries(m).sort((a,b)=>b[1].n-a[1].n)};
-  const name=i=>esc(D.drivers[i].n),ppl=(l,one,few,many)=>`<ul class="ppl">${l.map(([i,x])=>`<li><b class="f">${x.n}</b><div><a href="#jezdec-${esc(i)}">${name(i)}</a><p>${x.y.map(y=>yb(y)).join('')}</p></div></li>`).join('')}</ul>`;
+  const name=i=>esc(D.drivers[i].n),ppl=(l,one,few,many)=>`<ul class="ppl">${l.map(([i,x])=>`<li><b class="f">${x.n}</b><div><a href="#jezdec-${esc(i)}${x.y.includes(S.y)?'-'+S.y:x.y.length===1?'-'+x.y[0]:''}">${name(i)}</a><p>${x.y.map(y=>yb(y)).join('')}</p></div></li>`).join('')}</ul>`;
   const more=(l,n,html)=>html(l.slice(0,n))+(l.length>n?`<details><summary>${_('Dalších {0}',l.length-n)}</summary>${html(l.slice(n))}</details>`:'');
   const abbr=r=>D.rounds[r.y].map((g,i)=>[g,r.d.filter(o=>o.r[i]===1)]).filter(x=>x[1].length);
   let t='',b='';
@@ -637,14 +639,14 @@ function drawDrivers(){
   $('dl').innerHTML=S.d.map(o=>{const d=D.drivers[o.i];
     const st=[pl(o.s,'start','starty','startů'),o.w&&pl(o.w,'výhra','výhry','výher'),o.p&&pl(o.p,'pódium','pódia','pódií'),o.q&&o.q+'× '+_('pole position'),o.b&&!o.w&&_('nejlépe {0}. místo',o.b),pts(o.t)].filter(Boolean).join(', ');
     const ca=[pl(d.s,'start','starty','startů'),d.w&&pl(d.w,'výhra','výhry','výher'),d.t&&pl(d.t,'titul','tituly','titulů')].filter(Boolean).join(', ');
-    return`<article class="d${o.m?' m':''}"><label class="ph" data-d="${esc(o.i)}"><span class="f">${esc(o.n||d.a||'')}</span><small>${_('Přidat fotku')}</small><input type="file" accept="image/*" aria-label="${_('Přidat fotku')}: ${esc(d.n)}"></label><div><h3><small>${esc(d.f)} · ${esc(d.c)}</small><a href="#jezdec-${esc(o.i)}">${esc(d.l)}</a></h3>${o.m?`<p><span class="k">${_('Mistr světa')}</span></p>`:o.c?`<p>${+o.c?_('{0}. v šampionátu',o.c):_('Vyloučen ze šampionátu')}</p>`:''}<p>${st}</p><p class="c">${_('Kariéra:')} ${ca}<br>${d.b?'* '+d.b.slice(0,4):''}${d.x?' † '+d.x.slice(0,4):''}${o.e?'<br>'+_('Tým')+': '+esc(o.e.join(', ')):''}</p>${d.k?`<p><a href="${esc(wl(d.k[0],d.k[1]))}" target="_blank" rel="noopener">${_('Profil a fotky na Wikipedii')}</a></p>`:''}<p><a href="#jezdec-${esc(o.i)}">${_('Stránka jezdce')}</a></p></div></article>`}).join('');
+    return`<article class="d${o.m?' m':''}"><label class="ph" data-d="${esc(o.i)}"><span class="f">${esc(o.n||d.a||'')}</span><small>${_('Přidat fotku')}</small><input type="file" accept="image/*" aria-label="${_('Přidat fotku')}: ${esc(d.n)}"></label><div><h3><small>${esc(d.f)} · ${esc(d.c)}</small><a href="#jezdec-${esc(o.i)}-${S.y}">${esc(d.l)}</a></h3>${o.m?`<p><span class="k">${_('Mistr světa')}</span></p>`:o.c?`<p>${+o.c?_('{0}. v šampionátu',o.c):_('Vyloučen ze šampionátu')}</p>`:''}<p>${st}</p><p class="c">${_('Kariéra:')} ${ca}<br>${d.b?'* '+d.b.slice(0,4):''}${d.x?' † '+d.x.slice(0,4):''}${o.e?'<br>'+_('Tým')+': '+esc(o.e.join(', ')):''}</p>${d.k?`<p><a href="${esc(wl(d.k[0],d.k[1]))}" target="_blank" rel="noopener">${_('Profil a fotky na Wikipedii')}</a></p>`:''}<p><a href="#jezdec-${esc(o.i)}-${S.y}">${_('Stránka jezdce')}</a></p></div></article>`}).join('');
   $('dl').querySelectorAll('.ph').forEach(async l=>{const u=await getDriverImg(l.dataset.d);if(u&&l.isConnected)put(l,u)});
 }
 const put=(l,u)=>{l.querySelector('img')?.remove();const i=new Image;i.decoding='async';i.loading='lazy';i.alt='';i.onerror=()=>{i.remove();l.classList.remove('has');l.querySelector('small').textContent=_('Přidat fotku')};i.src=u;l.classList.add('has');l.querySelector('small').textContent=_('Změnit');l.prepend(i)};
 
 function drawResults(){
   const R=D.rounds[S.y],c=v=>v===''?'x':v===1?'w1':v<=3?'p1':v<=10&&typeof v==='number'?'b1':typeof v==='number'?'':'x';
-  $('tb').innerHTML=`<thead><tr><th></th>${R.map(r=>`<th scope="col">${esc(r)}</th>`).join('')}</tr></thead><tbody>${S.d.map(o=>`<tr><th scope="row"><a href="#jezdec-${esc(o.i)}">${esc(D.drivers[o.i].l)}</a></th>${o.r.map(v=>`<td class="${c(v)}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  $('tb').innerHTML=`<thead><tr><th></th>${R.map(r=>`<th scope="col">${esc(r)}</th>`).join('')}</tr></thead><tbody>${S.d.map(o=>`<tr><th scope="row"><a href="#jezdec-${esc(o.i)}-${S.y}">${esc(D.drivers[o.i].l)}</a></th>${o.r.map(v=>`<td class="${c(v)}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
 
 const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -661,7 +663,7 @@ const parse=h=>{const m=/^#?(.+)-(\d{4})$/.exec(h||'');return m&&byK[m[1]]?[m[1]
 
 function bind(){
   const on=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)f(b)});
-  on('now',b=>b.dataset.home==='stats'?stats(1):b.dataset.home==='season'?season(VIEW==='team'?S.y:sy||Y1,1):b.dataset.home?home(1,b.dataset.home):go(b.dataset.t));on('brand',()=>home(1));
+  on('now',b=>b.dataset.home==='stats'?stats(1):b.dataset.home==='season'?season(VIEW==='team'?S.y:VIEW==='driver'?dy:sy||Y1,1):b.dataset.home?home(1,b.dataset.home):go(b.dataset.t));on('brand',()=>home(1));
   on('more',()=>{if(mode==='drivers')dN+=100;else allOld=!allOld;drawTree()});
   on('df',b=>{dF=b.dataset.f;dQ=$('dq').value='';dN=60;drawDrv()});
   $('dq').addEventListener('input',()=>{dQ=$('dq').value;dN=60;drawDrv()});$('ds').addEventListener('change',()=>{dS=$('ds').value;drawDrv()});
@@ -703,7 +705,7 @@ function bind(){
   let tm;$('st').addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{const j=Math.round($('st').scrollLeft/$('st').clientWidth);if(j!==shot&&j<list.length){shot=j;mark()}},90)});
   $('dl').addEventListener('change',e=>{const f=e.target.files?.[0],l=e.target.closest('.ph');if(f&&f.type.startsWith('image/'))setOwn(l.dataset.d,f).then(()=>put(l,own[l.dataset.d]));e.target.value=''});
   addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'||e.altKey||e.ctrlKey||e.metaKey||$('pd').open||$('id').open||HOME())return;if(VIEW==='stats')return;if(VIEW==='driver'){e.preventDefault();return dstep(e.key==='ArrowLeft'?-1:1)}if(VIEW==='season'){if(/^(INPUT|SELECT)$/.test(document.activeElement?.tagName))return;const n=sy+(e.key==='ArrowLeft'?-1:1);if(years?.[n]){e.preventDefault();season(n,1,shi)}return}const n=e.key==='ArrowLeft'?-1:1;e.preventDefault();if($('lb').open||document.activeElement?.closest?.('#gal,#th'))slide(shot+n);else step(n)});
-  addEventListener('hashchange',()=>{if(location.hash==='#statistiky'){if(VIEW!=='stats')stats();return}if(VIEW==='stats')return route();const z=sez();if(z){if(VIEW!=='season'||+z[1]!==sy||(z[2]||null)!==shi&&z[2])route();return}if(VIEW==='season')return route();const p=parse(location.hash);if(!p){const m=location.hash==='#jezdci'?'drivers':location.hash==='#muj-vyber'?'mine':/^#jezdec-/.test(location.hash)?'':'teams';if(!HOME()||m!==mode)route()}else if(VIEW!=='team'||p[0]!==T.i||p[1]!==S.y)go(...p)});
+  addEventListener('hashchange',()=>{if(location.hash==='#statistiky'){if(VIEW!=='stats')stats();return}if(VIEW==='stats')return route();const z=sez();if(z){if(VIEW!=='season'||+z[1]!==sy||(z[2]||null)!==shi&&z[2])route();return}if(VIEW==='season')return route();const p=parse(location.hash);if(p){if(VIEW!=='team'||p[0]!==T.i||p[1]!==S.y)go(...p);return}const dp=parseDrv(location.hash);if(dp){if(VIEW!=='driver'||dp[0]!==did||(dp[1]&&dp[1]!==dy))driver(...dp);return}const m=location.hash==='#jezdci'?'drivers':location.hash==='#muj-vyber'?'mine':'teams';if(!HOME()||m!==mode)route()});
 }
 
 (async()=>{
