@@ -3,7 +3,8 @@ const icsDt = ms => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\
 const icsEsc = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 
 export default async function handler(req, res) {
-  const url = new URL(req.url, `https://${req.headers.host || 'f1tree.vercel.app'}`);
+  const host = req.headers.host || 'f1tree.kubiv.cz';
+  const url = new URL(req.url, `https://${host}`);
   const year = Math.max(1950, Math.min(2030, Number(url.searchParams.get('year')) || new Date().getUTCFullYear()));
   const sessionsRaw = (url.searchParams.get('sessions') || 'race,quali,sprint').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
   const sess = new Set(sessionsRaw.length ? sessionsRaw : ['race']);
@@ -57,7 +58,7 @@ export default async function handler(req, res) {
       addEv(`f1-${year}-r${rnd}-quali`, `${r.Qualifying.date}T${r.Qualifying.time || '14:00:00Z'}`, 60, `F1: ${nm} – Qualifying`, loc, `Formula 1 ${year} – Round ${rnd}`);
     }
     if (sess.has('race') && r.date) {
-      addEv(`f1-${year}-r${rnd}-race`, `${r.date}T${r.time || '14:00:00Z'}`, 120, `F1: ${nm}`, loc, `Formula 1 ${year} – Round ${rnd} · https://f1tree.vercel.app/#aktualni-sezona`);
+      addEv(`f1-${year}-r${rnd}-race`, `${r.date}T${r.time || '14:00:00Z'}`, 120, `F1: ${nm}`, loc, `Formula 1 ${year} – Round ${rnd} · https://${host}/#aktualni-sezona`);
     }
   }
 

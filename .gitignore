@@ -6,3 +6,4 @@ t/
 .vercel
 .env*
 .circuit-cache/
+node_modules/
