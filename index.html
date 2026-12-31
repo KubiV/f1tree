@@ -23,6 +23,13 @@
 <meta name="twitter:description" content="Interaktivní rodokmen a encyklopedie týmů a jezdců Formule 1 od roku 1950 do 2026.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Rodokmen týmů F1","alternateName":["F1 Family Tree","Formula 1 Teams, Drivers & Circuits Encyclopedia"],"url":"https://f1tree.vercel.app/","description":"Interactive Formula 1 family tree and encyclopedia of teams, drivers, and circuits (1950–2026). Interaktivní rodokmen a encyklopedie týmů, jezdců a okruhů Formule 1 (1950–2026).","inLanguage":["cs","en","de","es","fr"]}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="F1 Rodokmen">
 <meta name="claude:search" content="Interaktivní prohlížeč historie týmů Formule 1 od roku 1950 do roku 2026. Úvodní rodokmen ukazuje linku každého týmu na ose let. Vyberete tým, projdete jeho časovou osu přes všechna přejmenování a u každé sezony uvidíte fotogalerii vozu, technické údaje, jezdce a výsledky po závodech. Prohlížeč sezon přehrává vývoj šampionátu závod po závodě. Druhý rodokmen ukazuje kariéry jezdců: roky a týmy, za které závodili. Jde nahrát vlastní fotky jezdců a loga. Černý závodní vzhled, jehož barvy se mění podle zbarvení vozů v dané sezoně. Archiv vozů F1, časová osa stájí, encyklopedie.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,50..125,400..900;1,50..125,400..900&family=Titillium+Web:wght@400;600;700&display=swap">
@@ -622,11 +629,11 @@ td.pts{background:var(--pan2);color:#fff;font-weight:700;min-width:52px;padding:
 tfoot th{color:var(--mut)}
 tfoot td.pts{background:var(--red);color:var(--on2)}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:12px}
-footer{border-top:6px solid var(--red);padding-block:22px 34px;font-size:14px;color:var(--mut)}footer p{margin:0 0 6px;max-width:95ch}
+footer{border-top:6px solid var(--red);padding-block:22px 34px;font-size:14px;color:var(--mut)}footer p{margin:0 0 6px;max-width:95ch}#pwa-inst{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}#pwa-inst:hover{color:var(--red)}
 </style>
 <section id="drv"><div class="w"><h2 id="dh">Jezdci</h2><div id="dl"></div><div id="dn"><button id="im">Nahrát fotky a loga hromadně</button><p>Jednu fotku můžete přetáhnout přímo na kartu jezdce. Vlastní obrázky se uloží jen ve vašem prohlížeči a ukážou se ve všech sezonách. Barevné štítky týmů jsou vlastní návrh, ne oficiální loga. Barvy stránky jsou přibližné.</p></div></div></section>
 <section id="res" class="w"><h2>Výsledky po závodech</h2><div class="sc"><table id="tb"></table></div><div class="key"><span>DNF = nedojel</span><span>DNQ, DNPQ = nekvalifikoval se</span><span>DNS = neodstartoval</span><span>DSQ, EX = vyloučen</span><span>NC = neklasifikován</span></div></section></main>
-<footer><div class="w"><p>Výsledky, jezdci a návaznost týmů: databáze <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener">F1DB</a> (CC BY 4.0). Technické údaje: anglická Wikipedie (CC BY-SA 4.0). Fotky: Wikimedia Commons, autor a licence jsou u každého snímku; snímky jsou zmenšené.</p><p><span>Neoficiální fanouškovský projekt bez vazby na Formuli 1 ani týmy.</span> · <span>Vytvořeno s pomocí AI.</span> · <a href="https://github.com/KubiV/f1tree" target="_blank" rel="noopener">GitHub</a></p></div></footer>
+<footer><div class="w"><p>Výsledky, jezdci a návaznost týmů: databáze <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener">F1DB</a> (CC BY 4.0). Technické údaje: anglická Wikipedie (CC BY-SA 4.0). Fotky: Wikimedia Commons, autor a licence jsou u každého snímku; snímky jsou zmenšené.</p><p><span>Neoficiální fanouškovský projekt bez vazby na Formuli 1 ani týmy.</span> · <span>Vytvořeno s pomocí AI.</span> · <a href="https://github.com/KubiV/f1tree" target="_blank" rel="noopener">GitHub</a><span id="pwa-wrap" hidden> · <button id="pwa-inst" type="button">Nainstalovat aplikaci</button></span></p></div></footer>
 
 <style>
 dialog{border:0;padding:0;color:#fff;background:var(--bg);max-width:none;max-height:none}

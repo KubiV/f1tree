@@ -1496,4 +1496,24 @@ function bind(){
     route();
   }catch(e){console.error(e);$('tree').textContent=_('Data se nepodařilo načíst. Zkuste stránku obnovit.')}
 })();
+
+// ---- PWA: Service Worker & install prompt
+if('serviceWorker'in navigator&&location.protocol!=='file:'){
+  addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
+}
+let pwaPrompt=null;
+addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();pwaPrompt=e;
+  const w=$('pwa-wrap');if(w)w.hidden=false;
+});
+addEventListener('appinstalled',()=>{
+  pwaPrompt=null;const w=$('pwa-wrap');if(w)w.hidden=true;
+});
+$('pwa-inst')?.addEventListener('click',async()=>{
+  if(!pwaPrompt)return;
+  pwaPrompt.prompt();
+  try{await pwaPrompt.userChoice}catch{}
+  pwaPrompt=null;
+  const w=$('pwa-wrap');if(w)w.hidden=true;
+});
 }
