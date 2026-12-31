@@ -43,6 +43,13 @@ function writeJson(p, data) {
   fs.writeFileSync(p, JSON.stringify(data) + '\n', 'utf8');
 }
 
+function parseLapMs(str) {
+  if (!str || typeof str !== 'string') return Infinity;
+  const m = str.trim().replace(',', '.').match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/);
+  if (!m) return Infinity;
+  return Math.round(((Number(m[1] || 0) * 60) + Number(m[2])) * 1000);
+}
+
 function formatEngine(eng, mfgById) {
   const mfg = mfgById.get(eng.engineManufacturerId)?.name || eng.engineManufacturerId;
   const parts = [`${mfg} ${eng.name}`.trim()];
@@ -481,6 +488,111 @@ async function main() {
     writeJson(path.join(DATA_DIR, 'seasons.json'), mergedSeasons);
     writeJson(path.join(DATA_DIR, 'years.json'), mergedYears);
     if (src.tag !== 'local') fs.writeFileSync(VER_FILE, src.tag + '\n', 'utf8');
+
+    // 5) Aktualizovat data/circuits.json (příznak `now` podle posledních 2 sezon + nové traťové rekordy `rec`)
+    const circuitsPath = path.join(DATA_DIR, 'circuits.json');
+    if (fs.existsSync(circuitsPath)) {
+      const circuitsRaw = fs.readFileSync(circuitsPath, 'utf8');
+      const circuitsJson = JSON.parse(circuitsRaw);
+      const recentCircuitNames = new Set(
+        mergedYears.filter(y => y.y >= latestYear - 1).flatMap(y => y.r.map(r => r[2]))
+      );
+
+      // Nejrychlejší závodní kola v aktualizovaných sezonách podle názvu okruhu
+      const flByRace = new Map();
+      for (const fl of fastestLaps) {
+        if (fl.positionNumber === 1 && fl.year >= fromYear) {
+          flByRace.set(`${fl.year}|${fl.round}`, fl);
+        }
+      }
+      const bestLapByCircuit = new Map();
+      for (const race of allRaces) {
+        if (race.year < fromYear) continue;
+        const fl = flByRace.get(`${race.year}|${race.round}`);
+        if (!fl || !fl.time) continue;
+        const ms = fl.timeMillis || parseLapMs(fl.time);
+        if (!Number.isFinite(ms)) continue;
+        const ckName = circuits.get(race.circuitId)?.name || race.circuitId;
+        const prev = bestLapByCircuit.get(ckName);
+        if (!prev || ms < prev.ms) {
+          bestLapByCircuit.set(ckName, {
+            ms,
+            time: String(fl.time).replace('.', ','),
+            driver: driversDb.get(fl.driverId)?.name || fl.driverId,
+            year: race.year,
+          });
+        }
+      }
+
+      let circuitsChanged = false;
+      for (const c of circuitsJson) {
+        const nextNow = recentCircuitNames.has(c.k) ? 1 : 0;
+        if (c.now !== nextNow) {
+          c.now = nextNow;
+          circuitsChanged = true;
+        }
+        const cand = bestLapByCircuit.get(c.k);
+        if (cand) {
+          const curYear = Array.isArray(c.rec) ? Number(c.rec[2]) || 0 : 0;
+          const curMs = Array.isArray(c.rec) ? parseLapMs(c.rec[0]) : Infinity;
+          if (!c.rec || (cand.year >= curYear && cand.ms < curMs)) {
+            c.rec = [cand.time, cand.driver, cand.year];
+            circuitsChanged = true;
+          }
+        }
+      }
+      if (circuitsChanged) {
+        const fmtArr = a => '[' + a.map(x => JSON.stringify(x)).join(', ') + ']';
+        const formatCircuits = arr => '[\n' + arr.map(c => {
+          const lines = Object.entries(c).map(([k, v]) => {
+            if (k === 'turns' && Array.isArray(v)) {
+              return `    "turns": [\n${v.map(t => `      ${fmtArr(t)}`).join(',\n')}\n    ]`;
+            }
+            if (k === 'rec' && Array.isArray(v)) {
+              return `    "rec": ${fmtArr(v)}`;
+            }
+            return `    ${JSON.stringify(k)}: ${JSON.stringify(v)}`;
+          });
+          return `  {\n${lines.join(',\n')}\n  }`;
+        }).join(',\n') + '\n]\n';
+        fs.writeFileSync(circuitsPath, formatCircuits(circuitsJson), 'utf8');
+        console.log('Aktualizován data/circuits.json (now / traťové rekordy).');
+      }
+    }
+
+    // 6) Při přechodu na novou sezonu posunout rozsah let (1950–YYYY) v SEO metadatech a překladech
+    if (latestYear > maxOldYear) {
+      const seoFiles = [path.join(ROOT, 'index.html')];
+      const langDir = path.join(ROOT, 'lang');
+      if (fs.existsSync(langDir)) {
+        for (const f of fs.readdirSync(langDir)) {
+          if (f.endsWith('.json')) seoFiles.push(path.join(langDir, f));
+        }
+      }
+      for (const fp of seoFiles) {
+        if (!fs.existsSync(fp)) continue;
+        const orig = fs.readFileSync(fp, 'utf8');
+        const next = orig
+          .replaceAll(`1950–${maxOldYear}`, `1950–${latestYear}`)
+          .replaceAll(`od roku 1950 do ${maxOldYear}`, `od roku 1950 do ${latestYear}`)
+          .replaceAll(`od roku 1950 do roku ${maxOldYear}`, `od roku 1950 do roku ${latestYear}`);
+        if (next !== orig) {
+          fs.writeFileSync(fp, next, 'utf8');
+          console.log(`Aktualizován rozsah let v ${path.relative(ROOT, fp)} (do ${latestYear}).`);
+        }
+      }
+    }
+
+    // 7) Aktualizovat <lastmod> v sitemap.xml
+    const sitemapPath = path.join(ROOT, 'sitemap.xml');
+    if (fs.existsSync(sitemapPath)) {
+      const today = new Date().toISOString().slice(0, 10);
+      const orig = fs.readFileSync(sitemapPath, 'utf8');
+      const next = orig.replace(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g, `<lastmod>${today}</lastmod>`);
+      if (next !== orig) {
+        fs.writeFileSync(sitemapPath, next, 'utf8');
+      }
+    }
 
     console.log(`Hotovo! Sezony: ${mergedYears.length} (do ${latestYear}), týmy: ${nextTeams.length}, jezdci: ${nextDrivers.size}.`);
   } finally {
