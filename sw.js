@@ -1,10 +1,11 @@
-const APP_CACHE = 'f1tree-app-v1';
-const RUNTIME_CACHE = 'f1tree-runtime-v1';
+const APP_CACHE = 'f1tree-app-v2';
+const RUNTIME_CACHE = 'f1tree-runtime-v2';
 const KEEP_CACHES = new Set([APP_CACHE, RUNTIME_CACHE]);
 
 const APP_SHELL = [
   '/',
   '/index.html',
+  '/widget.html',
   '/app.js',
   '/favicon.svg',
   '/manifest.webmanifest',
@@ -86,8 +87,8 @@ self.addEventListener('fetch', event => {
 
   // Same-origin requests
   if (url.origin === self.location.origin) {
-    // Never cache Vercel Analytics / Insights
-    if (url.pathname.startsWith('/_vercel/')) return;
+    // Never cache Vercel Analytics / Insights or API endpoints
+    if (url.pathname.startsWith('/_vercel/') || url.pathname.startsWith('/api/')) return;
 
     // Navigation requests: network-first with /index.html offline fallback
     if (request.mode === 'navigate') {
@@ -95,8 +96,8 @@ self.addEventListener('fetch', event => {
       return;
     }
 
-    // Core app code & manifest: network-first so updates arrive immediately
-    if (url.pathname === '/app.js' || url.pathname === '/manifest.webmanifest') {
+    // Core app code, widget & manifest: network-first so updates arrive immediately
+    if (url.pathname === '/app.js' || url.pathname === '/widget.html' || url.pathname === '/manifest.webmanifest') {
       event.respondWith(networkFirst(request, APP_CACHE));
       return;
     }
@@ -133,4 +134,40 @@ self.addEventListener('fetch', event => {
     event.respondWith(networkFirst(request, RUNTIME_CACHE));
     return;
   }
+});
+
+// Web Push notifications
+self.addEventListener('push', event => {
+  let data = { title: 'Rodokmen týmů F1', body: 'Nová aktualizace F1', url: '/#aktualni-sezona' };
+  try {
+    if (event.data) data = { ...data, ...event.data.json() };
+  } catch {
+    if (event.data) data.body = event.data.text();
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      tag: data.tag || 'f1tree-push',
+      renotify: false,
+      data: { url: data.url || '/#aktualni-sezona' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const targetUrl = new URL(event.notification.data?.url || '/#aktualni-sezona', self.location.origin).href;
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+      for (const client of list) {
+        if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+          client.navigate(targetUrl).catch(() => {});
+          return client.focus();
+        }
+      }
+      return clients.openWindow(targetUrl);
+    })
+  );
 });

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rodokmen týmů F1 – Widget</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,50..125,600..900;1,50..125,600..900&family=Titillium+Web:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#0e0e13;--pan:#16161d;--pan2:#22222c;--line:#323240;--ink:#ffffff;--mut:#b4b4c0;--red:#e10600;--tr:#e10600}
+html[data-theme=light]{--bg:#f4f5f8;--pan:#ffffff;--pan2:#eceef3;--line:#d5d8e2;--ink:#111118;--mut:#585a6a;--red:#d90400;--tr:#d90400}
+html[data-theme=transparent]{--bg:transparent;--pan:rgba(16,16,22,.84);--pan2:rgba(34,34,44,.86);--line:rgba(255,255,255,.18);--ink:#ffffff;--mut:#c6c6d4;--red:#e10600;--tr:#e10600}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Titillium Web","Segoe UI",Arial,sans-serif;overflow:hidden}
+.f{font-family:Saira,"Arial Black",Arial,sans-serif;font-stretch:115%;font-weight:800;font-style:italic;line-height:1.08}
+.card{background:var(--pan);border:1px solid var(--line);border-top:4px solid var(--acc,var(--red));border-radius:0 14px 0 0;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:100vh}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hd small{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:700}
+.hd h1{margin:0;font-size:18px}
+.brand{font-size:11px;color:var(--mut);text-decoration:none;font-weight:700;white-space:nowrap}
+.brand:hover{color:var(--red)}
+.nr{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:12px;align-items:center;flex:1}
+.nr.nomap{grid-template-columns:minmax(0,1fr)}
+.nr-sub{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.cd{display:flex;gap:6px;margin-top:8px}
+.cd div{background:var(--pan2);padding:5px 8px;min-width:46px;text-align:center;border-top:2px solid var(--red)}
+.cd b{display:block;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.05}
+.cd span{font-size:10px;color:var(--mut);text-transform:uppercase}
+.map{background:var(--pan2);padding:8px;border:1px solid var(--line);aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;border-radius:4px}
+.map svg{width:100%;height:100%}
+.map polygon{fill:none;stroke:var(--tr);stroke-width:5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;flex:1}
+.list li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 8px;background:var(--pan2);border-left:3px solid var(--c,var(--red))}
+.list .p{font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}
+.list .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .nm small{display:block;font-weight:400;font-size:11px;color:var(--mut)}
+.list .v{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.otd li{grid-template-columns:46px minmax(0,1fr)}
+.otd .yr{font-size:17px;color:var(--red)}
+.team-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+.team-kpis div{background:var(--pan2);padding:7px 9px;border-top:2px solid var(--acc,var(--red))}
+.team-kpis b{display:block;font-size:20px;line-height:1.1}
+.team-kpis span{font-size:11px;color:var(--mut)}
+.ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:6px;border-top:1px solid var(--line);font-size:11px;color:var(--mut)}
+.ft a{color:var(--ink);text-decoration:none;font-weight:700}
+.ft a:hover{color:var(--red)}
+.err{padding:16px;color:var(--mut)}
+@media(max-width:360px){.nr{grid-template-columns:minmax(0,1fr)}.map{max-height:92px}}
+</style>
+</head>
+<body>
+<div id="root" class="card"><div class="err">Načítám…</div></div>
+<script>
+(async()=>{
+  const Q=new URLSearchParams(location.search);
+  const type=Q.get('type')||'next-race';
+  const theme=['dark','light','transparent'].includes(Q.get('theme'))?Q.get('theme'):'dark';
+  const lang=['cs','en','de','es','fr'].includes(Q.get('lang'))?Q.get('lang'):'cs';
+  const limit=Math.min(10,Math.max(1,+(Q.get('limit')||5)||5));
+  const teamParam=Q.get('team')||'';
+  document.documentElement.dataset.theme=theme;
+  document.documentElement.lang=lang;
+  const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const root=document.getElementById('root');
+
+  const TX={
+    cs:{next:'Příští závod',round:'Kolo',done:'Sezona dokončena',d:'dní',h:'hod',m:'min',s:'s',drv:'Pořadí jezdců',con:'Pohár konstruktérů',otd:'Dnes v historii F1',noOtd:'V těchto dnech se žádná GP nejela.',pts:'b.',open:'Otevřít v F1 Rodokmenu →',pos:'Pořadí',wins:'Výhry',podiums:'Pódia'},
+    en:{next:'Next Race',round:'Round',done:'Season completed',d:'days',h:'hrs',m:'min',s:'s',drv:'Drivers Standings',con:'Constructors Standings',otd:'On This Day in F1',noOtd:'No F1 Grand Prix on this date.',pts:'pts',open:'Open in F1 Family Tree →',pos:'Pos',wins:'Wins',podiums:'Podiums'},
+    de:{next:'Nächstes Rennen',round:'Runde',done:'Saison beendet',d:'Tage',h:'Std',m:'Min',s:'s',drv:'Fahrerwertung',con:'Konstrukteurswertung',otd:'Heute in der F1-Geschichte',noOtd:'An diesem Datum fand kein GP statt.',pts:'Pkt',open:'In F1 Stammbaum öffnen →',pos:'Platz',wins:'Siege',podiums:'Podien'},
+    es:{next:'Próxima carrera',round:'Ronda',done:'Temporada finalizada',d:'días',h:'h',m:'min',s:'s',drv:'Mundial de Pilotos',con:'Mundial de Constructores',otd:'Hoy en la historia de la F1',noOtd:'No hubo GP en esta fecha.',pts:'pts',open:'Abrir en F1 Árbol →',pos:'Pos',wins:'Victorias',podiums:'Podios'},
+    fr:{next:'Prochaine course',round:'Manche',done:'Saison terminée',d:'j',h:'h',m:'min',s:'s',drv:'Classement Pilotes',con:'Classement Constructeurs',otd:'Ce jour dans l’histoire F1',noOtd:'Aucun GP à cette date.',pts:'pts',open:'Ouvrir dans F1 Arbre →',pos:'Pos',wins:'Victoires',podiums:'Podiums'}
+  }[lang];
+
+  const load=async p=>{const r=await fetch(p);if(!r.ok)throw new Error(p);return r.json()};
+  const shapeSvg=p=>{
+    const P=[];for(let i=0;i<p.length;i+=2)P.push([p[i],p[i+1]]);
+    const xs=P.map(a=>a[0]),ys=P.map(a=>a[1]),x0=Math.min(...xs),y0=Math.min(...ys),x1=Math.max(...xs),y1=Math.max(...ys);
+    const pad=Math.max(x1-x0,y1-y0)*0.08;
+    const pts=P.map(a=>`${a[0].toFixed(1)},${a[1].toFixed(1)}`).join(' ');
+    return`<svg viewBox="${(x0-pad).toFixed(1)} ${(y0-pad).toFixed(1)} ${(x1-x0+2*pad).toFixed(1)} ${(y1-y0+2*pad).toFixed(1)}" aria-hidden="true"><polygon points="${pts}"/></svg>`;
+  };
+  const gpName=(meta,id)=>meta.gps?.[id]?.[0]||id;
+  const foot=(hash='')=>`<div class="ft"><span>F1 Rodokmen</span><a href="/${hash}" target="_blank" rel="noopener">${TX.open}</a></div>`;
+
+  try{
+    const [base,rows,years]=await Promise.all([load('/data/base.json'),load('/data/seasons.json'),load('/data/years.json')]);
+    const meta=base[0],teams=base[1],drivers=Object.fromEntries(base[2]);
+    const Y1=Math.max(...rows.map(r=>r.y));
+    const Z=years[Y1];
+    const teamCol=(c,co)=>meta.pal?.[c]?.[0]||meta.co?.[co]?.[0]||'#e10600';
+
+    if(type==='next-race'){
+      let schMap={};
+      try{
+        const jr=await fetch(`https://api.jolpi.ca/ergast/f1/${Y1}.json?limit=40`);
+        if(jr.ok){const jj=await jr.json();for(const r of jj?.MRData?.RaceTable?.Races||[])schMap[+r.round]=r}
+      }catch{}
+      const nowMs=Date.now();
+      const races=(Z?.r||[]).map((r,i)=>{
+        const sch=schMap[i+1],iso=sch?.date?(sch.time?`${sch.date}T${sch.time}`:`${sch.date}T14:00:00Z`):`${r[1]}T14:00:00Z`;
+        return{round:i+1,name:gpName(meta,r[0]),date:r[1],circuit:r[2],done:r[5]!=null,ts:Date.parse(iso)};
+      });
+      const nr=races.find(r=>!r.done&&r.ts>nowMs)||races.find(r=>!r.done)||null;
+      let svg='';
+      if(nr){
+        try{
+          const [cks,maps]=await Promise.all([load('/data/circuits.json'),load('/data/circuit-maps.json')]);
+          const q=fold(nr.circuit);
+          const ck=cks.find(c=>fold(c.n)===q||fold(c.k)===q||q.includes(fold(c.k))||fold(c.n).includes(q));
+          if(ck&&maps[ck.id]?.p)svg=shapeSvg(maps[ck.id].p);
+        }catch{}
+      }
+      if(!nr){
+        root.innerHTML=`<div class="hd"><div><small>F1 ${Y1}</small><h1 class="f">${esc(TX.next)}</h1></div></div><p class="nr-sub">${esc(TX.done)}</p>${foot('#aktualni-sezona')}`;
+        return;
+      }
+      const dtStr=isFinite(nr.ts)?new Date(nr.ts).toLocaleString(lang,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):nr.date;
+      root.innerHTML=`
+        <div class="hd"><div><small>${esc(TX.next)} · ${esc(TX.round)} ${nr.round}/${races.length}</small><h1 class="f">${esc(nr.name)}</h1></div></div>
+        <div class="nr${svg?'':' nomap'}">
+          <div>
+            <p class="nr-sub">${esc(dtStr)} · ${esc(nr.circuit)}</p>
+            <div class="cd" id="cd"></div>
+          </div>
+          ${svg?`<div class="map">${svg}</div>`:''}
+        </div>
+        ${foot('#aktualni-sezona')}`;
+      const tick=()=>{
+        const el=document.getElementById('cd');if(!el)return;
+        const diff=Math.max(0,nr.ts-Date.now());
+        const dd=Math.floor(diff/864e5),hh=Math.floor(diff%864e5/36e5),mm=Math.floor(diff%36e5/6e4),ss=Math.floor(diff%6e4/1e3);
+        el.innerHTML=[[dd,TX.d],[hh,TX.h],[mm,TX.m],[ss,TX.s]].map(([v,lb])=>`<div><b class="f">${String(v).padStart(2,'0')}</b><span>${lb}</span></div>`).join('');
+      };
+      tick();setInterval(tick,1000);
+      return;
+    }
+
+    if(type==='standings-drivers'||type==='standings-teams'){
+      const done=Math.max(1,(Z?.r||[]).filter(r=>r[5]!=null).length);
+      const yRows=rows.filter(r=>r.y===Y1);
+      if(type==='standings-drivers'){
+        const drvT={};for(const r of yRows)for(const o of r.d)if(!drvT[o.i]||o.s>drvT[o.i].o.s)drvT[o.i]={r,o};
+        const items=(Z?.d||[]).slice(0,limit).map((x,i)=>{
+          const id=x[0],dt=drvT[id],tObj=teams.find(t=>t.i===dt?.r.l);
+          const col=dt?teamCol(dt.r.c,tObj?.co):'#e10600';
+          return`<li style="--c:${col}"><span class="p">${x[1]||i+1}.</span><span class="nm">${esc(drivers[id]?.n||id)}<small>${esc(dt?.r.n||'')}</small></span><span class="v">${x[2][done-1]??0} ${TX.pts}</span></li>`;
+        }).join('');
+        root.innerHTML=`<div class="hd"><div><small>F1 ${Y1}</small><h1 class="f">${esc(TX.drv)}</h1></div></div><ol class="list">${items}</ol>${foot('#aktualni-sezona')}`;
+      }else{
+        const items=(Z?.t||[]).slice(0,limit).map((x,i)=>{
+          const c=x[0].split('|')[0],r=yRows.find(z=>z.c===c),tObj=teams.find(t=>t.i===r?.l);
+          const col=teamCol(c,tObj?.co);
+          return`<li style="--c:${col}"><span class="p">${x[1]||i+1}.</span><span class="nm">${esc(Z.n?.[x[0]]||r?.n||c)}</span><span class="v">${x[2][done-1]??0} ${TX.pts}</span></li>`;
+        }).join('');
+        root.innerHTML=`<div class="hd"><div><small>F1 ${Y1}</small><h1 class="f">${esc(TX.con)}</h1></div></div><ol class="list">${items}</ol>${foot('#aktualni-sezona')}`;
+      }
+      return;
+    }
+
+    if(type==='on-this-day'){
+      const now=new Date(),cur=(now.getMonth()+1)*31+now.getDate(),out=[];
+      for(const [ys,zy] of Object.entries(years)){
+        const y=+ys;if(!zy?.r)continue;
+        zy.r.forEach((r,idx)=>{
+          if(!r[1]||r[5]==null)return;
+          const [,m,d]=r[1].split('-').map(Number);if(!m||!d)return;
+          const diff=Math.abs((m*31+d)-cur),wrap=Math.min(diff,372-diff);
+          if(wrap<=3){
+            const yr=rows.filter(z=>z.y===y),win=yr.flatMap(z=>z.d.map(o=>({o,z,v:o.r[idx]}))).find(x=>x.v===1);
+            const tObj=win?teams.find(t=>t.i===win.z.l):null;
+            out.push({y,name:gpName(meta,r[0]),date:r[1],win:win?drivers[win.o.i]?.n:'',team:win?.z.n||'',col:win?teamCol(win.z.c,tObj?.co):'#e10600',wrap});
+          }
+        });
+      }
+      out.sort((a,b)=>a.wrap-b.wrap||b.y-a.y);
+      const list=out.slice(0,4).map(it=>`<li style="--c:${it.col}"><span class="yr f">${it.y}</span><span class="nm">${esc(it.name)}<small>${esc(it.win)}${it.team?` · ${esc(it.team)}`:''}</small></span></li>`).join('');
+      root.innerHTML=`<div class="hd"><div><small>1950–${Y1}</small><h1 class="f">${esc(TX.otd)}</h1></div></div>${list?`<ul class="list otd">${list}</ul>`:`<p class="nr-sub">${esc(TX.noOtd)}</p>`}${foot('#statistiky')}`;
+      return;
+    }
+
+    if(type==='team'){
+      const tObj=teams.find(t=>t.i===teamParam)||teams.find(t=>t.g==='now')||teams[0];
+      const tRows=rows.filter(r=>r.l===tObj.i),curR=tRows[tRows.length-1];
+      const col=teamCol(curR.c,tObj.co);
+      root.style.setProperty('--acc',col);
+      const drvs=curR.d.map(o=>`<li style="--c:${col}"><span class="p">${o.c?o.c+'.':'–'}</span><span class="nm">${esc(drivers[o.i]?.n||o.i)}</span><span class="v">${o.t??0} ${TX.pts}</span></li>`).join('');
+      root.innerHTML=`
+        <div class="hd"><div><small>F1 ${curR.y}</small><h1 class="f">${esc(curR.n)}</h1></div></div>
+        <div class="team-kpis">
+          <div><b class="f">${curR.o?curR.o+'.':'–'}</b><span>${esc(TX.pos)}</span></div>
+          <div><b class="f">${curR.t??0}</b><span>${esc(TX.pts)}</span></div>
+          <div><b class="f">${curR.w||0} / ${curR.p||0}</b><span>${esc(TX.wins)} / ${esc(TX.podiums)}</span></div>
+        </div>
+        <ul class="list">${drvs}</ul>
+        ${foot('#'+encodeURIComponent(tObj.i)+'-'+curR.y)}`;
+    }
+  }catch(e){
+    root.innerHTML=`<div class="err">Widget failed to load.</div>`;
+  }
+})();
+</script>
+</body>
+</html>

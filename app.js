@@ -247,7 +247,7 @@ function index(){const by={},ln={},tm={};
   IX=[up(by),up(tm),up(ln).filter(x=>x[1].length===1)]}
 const match=name=>{IX||index();const w=word(name.replace(/\.\w+$/,''));for(const L of IX){const m=L.find(([k])=>w.includes(k));if(m)return m[1]}return null};
 const label=id=>id.startsWith('logo:')?_('Tým')+' '+(D.teams.flatMap(t=>t.e).find(e=>e.c===id.slice(5))?.n||id.slice(5)):D.drivers[id]?.n||id;
-const repaint=()=>{drawNow();if(HOME())drawTree();else if(VIEW==='season')drawSea();else if(VIEW==='live')drawLive();else if(VIEW==='driver')driver(did,dy);else if(VIEW==='stats')drawStats();else if(VIEW==='circuits')drawCircuits();else{drawTeam();drawSeason()}};
+const repaint=()=>{drawNow();if(HOME())drawTree();else if(VIEW==='season')drawSea();else if(VIEW==='live')drawLive();else if(VIEW==='settings')drawSettings();else if(VIEW==='driver')driver(did,dy);else if(VIEW==='stats')drawStats();else if(VIEW==='circuits')drawCircuits();else{drawTeam();drawSeason()}};
 async function importFiles(fs){const ok=[],no=[];let kept=true;$('is').textContent=_('Ukládám obrázky…');
   for(const f of fs){const ids=f.type.startsWith('image/')&&match(f.name);if(!ids){no.push(f.name);continue}for(const id of ids)kept=await setOwn(id,f)&&kept;ok.push(label(ids[0]))}
   $('is').textContent=(ok.length?`${_('Přiřazeno:')} ${ok.join(', ')}. `:'')+(no.length?`${_('Nepoznal jsem:')} ${no.join(', ')}. ${_('Přejmenujte soubor podle jezdce nebo týmu.')} `:'')+(kept?'':_('Prohlížeč obrázky neuložil natrvalo, po zavření stránky zmizí.'));
@@ -273,7 +273,7 @@ function zoom(px,cx){const t=$('tree'),r=t.getBoundingClientRect(),x=Math.max(LW
 const zoomSoon=(px,cx)=>{cancelAnimationFrame(zq);zq=requestAnimationFrame(()=>zoom(px,cx))};
 const HOME=()=>$('home').hidden===false;
 let VIEW='';
-const setView=v=>{VIEW=v;$('home').hidden=v!=='home';$('season').hidden=v!=='season';$('live').hidden=v!=='live';$('dp').hidden=v!=='driver';$('stats').hidden=v!=='stats';$('circuits').hidden=v!=='circuits';if(v!=='team')$('det').hidden=true;for(const i of['team','tl','main'])$(i).hidden=v!=='team';$('tip').hidden=true;if(v!=='season'&&play)stopPlay();if(v!=='live'&&lvTick){clearInterval(lvTick);lvTick=0}};
+const setView=v=>{VIEW=v;$('home').hidden=v!=='home';$('season').hidden=v!=='season';$('live').hidden=v!=='live';$('settings').hidden=v!=='settings';$('dp').hidden=v!=='driver';$('stats').hidden=v!=='stats';$('circuits').hidden=v!=='circuits';$('setbtn')?.setAttribute('aria-current',v==='settings');if(v!=='team')$('det').hidden=true;for(const i of['team','tl','main'])$(i).hidden=v!=='team';$('tip').hidden=true;if(v!=='season'&&play)stopPlay();if(v!=='live'&&lvTick){clearInterval(lvTick);lvTick=0}};
 function runs(t){const out=[];for(const r of seasons(t.i)){const l=out[out.length-1];if(l&&l.c===r.c&&r.y===l.b+1){l.b=r.y;l.r.push(r)}else out.push({c:r.c,n:r.n,a:r.y,b:r.y,r:[r]})}return out}
 const pc=y=>(y-Y0)/NY*100;
 function line(t,px,mc){const R=runs(t),L=seasons(t.i);
@@ -343,12 +343,12 @@ async function setLang(l,first){
   const ogUrl=document.head.querySelector('meta[property="og:url"]');if(ogUrl)ogUrl.setAttribute('content',urlLang);
   if(!first&&location.search.includes('lang='))try{const u=new URL(location.href);if(l==='cs')u.searchParams.delete('lang');else u.searchParams.set('lang',l);history.replaceState(null,'',u.pathname+u.search+u.hash)}catch{}
   statics();if(first)return;
-  const y=scrollY;drawNow();if(VIEW==='team'){const k=open;drawTeam();drawSeason();detail(k)}else if(VIEW==='season'){const i=sr,s=[...sel];drawSea();sr=i;sel=s;drawProg()}else if(VIEW==='live'){drawLive()}else if(VIEW==='driver'){driver(did,dy)}else if(VIEW==='stats'){drawStats()}else if(VIEW==='circuits'){drawCircuits()}else home(0,mode);
+  const y=scrollY;drawNow();if(VIEW==='team'){const k=open;drawTeam();drawSeason();detail(k)}else if(VIEW==='season'){const i=sr,s=[...sel];drawSea();sr=i;sel=s;drawProg()}else if(VIEW==='live'){drawLive()}else if(VIEW==='settings'){drawSettings()}else if(VIEW==='driver'){driver(did,dy)}else if(VIEW==='stats'){drawStats()}else if(VIEW==='circuits'){drawCircuits()}else home(0,mode);
   $('now').querySelectorAll('button').forEach(b=>b.dataset.home&&b.setAttribute('aria-current',VIEW==='home'?b.dataset.home===mode:b.dataset.home===(VIEW==='stats'?'stats':VIEW==='circuits'?'circuits':VIEW==='season'?'season':VIEW==='live'?'live':VIEW==='driver'?'drivers':'')));
   if($('id').open)saved();scrollTo(0,y)}
 const parseDrv=h=>{let m=/^#?jezdec-(.+)-(\d{4})$/.exec(h||'');if(m&&D.drivers[m[1]])return[m[1],+m[2]];m=/^#?jezdec-(.+)$/.exec(h||'');return m?[m[1],0]:null};
 const parseCk=h=>{if(h==='#okruhy')return'';const m=/^#?okruh-(.+)$/.exec(h||'');return m?m[1]:null};
-const route=()=>{if(location.hash==='#statistiky')return stats();if(location.hash==='#aktualni-sezona')return liveHub();const ck=parseCk(location.hash);if(ck!==null)return circuits(ck||null);const z=sez();if(z){const rm=/^zavod-(\d+)$/.exec(z[2]||'');if(rm)pendR=+rm[1]-1;return season(+z[1],0,D.drivers[z[2]]?z[2]:null)}const p=parse(location.hash),m=parseDrv(location.hash);if(p)return go(...p);if(m)return driver(...m);home(0,location.hash==='#jezdci'?'drivers':location.hash==='#muj-vyber'?'mine':'teams')};
+const route=()=>{if(location.hash==='#statistiky')return stats();if(location.hash==='#aktualni-sezona')return liveHub();if(location.hash==='#nastaveni')return settings();const ck=parseCk(location.hash);if(ck!==null)return circuits(ck||null);const z=sez();if(z){const rm=/^zavod-(\d+)$/.exec(z[2]||'');if(rm)pendR=+rm[1]-1;return season(+z[1],0,D.drivers[z[2]]?z[2]:null)}const p=parse(location.hash),m=parseDrv(location.hash);if(p)return go(...p);if(m)return driver(...m);home(0,location.hash==='#jezdci'?'drivers':location.hash==='#muj-vyber'?'mine':'teams')};
 
 
 // ---- můj výběr: vlastní sekce týmů a jezdců na společné ose, uložené v prohlížeči
@@ -680,6 +680,7 @@ async function liveHub(push){
   drawLive();scrollTo(0,0);
   fetchLive(false);
   if(lvTab==='races')fetchLiveRace(lvRace+1);
+  if(!ckMaps)Promise.all([loadCircuits(),loadCkMaps()]).then(()=>{if(VIEW==='live'&&lvTab==='overview')drawLive()});
 }
 function drawLive(){
   if(!years?.[Y1])return;
@@ -697,10 +698,11 @@ function drawLive(){
     const r=ctx.nextRace;
     $('lhero').innerHTML=`<div class="lhero-card"><small>${_('Další závod')} · ${_('Kolo {0}',r.round)}</small><h2>${esc(r.name)}</h2><p>${dstr(r.date)} · ${esc(r.circuit)}</p><div class="lcd" id="lcd"></div></div>`;
     const tick=()=>{
-      const el=$('lcd');if(!el)return;
       const diff=Math.max(0,r.ts-Date.now());
       const dd=Math.floor(diff/864e5),hh=Math.floor(diff%864e5/36e5),mm=Math.floor(diff%36e5/6e4),ss=Math.floor(diff%6e4/1e3);
-      el.innerHTML=[[dd,_('dní')],[hh,_('hod')],[mm,_('min')],[ss,_('s')]].map(([v,lb])=>`<div><b class="f">${String(v).padStart(2,'0')}</b><span>${lb}</span></div>`).join('');
+      const html=[[dd,_('dní')],[hh,_('hod')],[mm,_('min')],[ss,_('s')]].map(([v,lb])=>`<div><b class="f">${String(v).padStart(2,'0')}</b><span>${lb}</span></div>`).join('');
+      const el=$('lcd');if(el)el.innerHTML=html;
+      const el2=$('ldash-cd');if(el2)el2.innerHTML=html;
     };
     tick();lvTick=setInterval(tick,1000);
   }else if(ctx.lastRace){
@@ -727,6 +729,7 @@ function drawLive(){
   $('ltabs').innerHTML=LVT.map(([k,n])=>`<button type="button" role="tab" data-lt="${k}" aria-pressed="${k===lvTab}">${_(n)}</button>`).join('');
   // Tab body
   $('lbody').innerHTML={overview:lvOverview,standings:lvStandings,races:lvRaces,stats:lvStats}[lvTab](ctx);
+  if(lvTab==='overview'&&ctx.nextRace){const el=$('lcd'),el2=$('ldash-cd');if(el&&el2)el2.innerHTML=el.innerHTML}
   logos($('lbody'));
   if(lvTab==='overview')drawLvChart(ctx);
   if(lvTab==='races'){
@@ -734,14 +737,171 @@ function drawLive(){
     if(rc&&cur)rc.scrollLeft=cur.offsetLeft-rc.offsetLeft-rc.clientWidth/2+cur.clientWidth/2;
   }
 }
+// ---- In-app widgety (vlastní F1 Dashboard)
+const DASH_KEY='f1-dash-v1';
+const DASH_DEF=[
+  {id:'next-race',on:true,wide:false},
+  {id:'my-picks',on:true,wide:false},
+  {id:'drivers',on:true,wide:false},
+  {id:'constructors',on:true,wide:false},
+  {id:'last-race',on:true,wide:true},
+  {id:'title-chart',on:true,wide:true},
+  {id:'on-this-day',on:true,wide:false},
+  {id:'h2h',on:false,wide:false}
+];
+const DASH_META={
+  'next-race':'Příští závod & okruh',
+  'my-picks':'Moji favorité (Můj výběr)',
+  'drivers':'Pořadí jezdců (Top 10)',
+  'constructors':'Pohár konstruktérů',
+  'last-race':'Poslední závod (Pódium)',
+  'title-chart':'Souboj o titul (Top 5 graf)',
+  'on-this-day':'Dnes v historii F1',
+  'h2h':'Souboj týmových kolegů'
+};
+let ldashEdit=false;
+function loadDash(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(DASH_KEY));
+    if(Array.isArray(raw)&&raw.length){
+      const byId=Object.fromEntries(raw.filter(x=>x&&DASH_META[x.id]).map(x=>[x.id,{id:x.id,on:!!x.on,wide:!!x.wide}]));
+      const out=raw.filter(x=>x&&DASH_META[x.id]).map(x=>byId[x.id]);
+      for(const d of DASH_DEF)if(!byId[d.id])out.push({...d});
+      return out;
+    }
+  }catch{}
+  return DASH_DEF.map(d=>({...d}));
+}
+let DASH=loadDash();
+const saveDash=()=>{try{localStorage.setItem(DASH_KEY,JSON.stringify(DASH))}catch{}};
+function renderDashEditor(inline){
+  return`<div class="ldash-ed">
+    <div class="ldash-ed-h">
+      <h3>${_('Upravit widgety na F1 Dashboardu')}</h3>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" data-dact="reset">${_('Obnovit výchozí')}</button>
+        ${inline?`<button type="button" data-dact="close">${_('Hotovo')}</button>`:''}
+      </div>
+    </div>
+    <ul class="ldash-list">${DASH.map((w,i)=>`<li class="${w.on?'on':''}">
+      <label><input type="checkbox" data-dw-tog="${w.id}"${w.on?' checked':''}><span>${_(DASH_META[w.id])}</span></label>
+      <div class="ld-ctl">
+        <button type="button" data-dw-w="${w.id}" title="${_(w.wide?'Poloviční šířka':'Celá šířka')}">${w.wide?'1/1':'½'}</button>
+        <button type="button" data-dw-mv="${w.id}" data-dir="-1" aria-label="${_('Posunout nahoru')}"${i===0?' disabled':''}>▲</button>
+        <button type="button" data-dw-mv="${w.id}" data-dir="1" aria-label="${_('Posunout dolů')}"${i===DASH.length-1?' disabled':''}>▼</button>
+      </div>
+    </li>`).join('')}</ul>
+  </div>`;
+}
+function handleDashEditClick(e,redraw){
+  const act=e.target.closest('[data-dact]');
+  if(act){
+    if(act.dataset.dact==='reset'){DASH=DASH_DEF.map(d=>({...d}));saveDash();redraw();return true}
+    if(act.dataset.dact==='close'){ldashEdit=false;redraw();return true}
+  }
+  const wBtn=e.target.closest('[data-dw-w]');
+  if(wBtn){const it=DASH.find(x=>x.id===wBtn.dataset.dwW);if(it){it.wide=!it.wide;saveDash();redraw()}return true}
+  const mv=e.target.closest('[data-dw-mv]');
+  if(mv&&!mv.disabled){
+    const idx=DASH.findIndex(x=>x.id===mv.dataset.dwMv),ni=idx+Number(mv.dataset.dir);
+    if(idx>=0&&ni>=0&&ni<DASH.length){[DASH[idx],DASH[ni]]=[DASH[ni],DASH[idx]];saveDash();redraw()}
+    return true;
+  }
+  return false;
+}
+function handleDashEditChange(e,redraw){
+  const cb=e.target.closest('[data-dw-tog]');
+  if(!cb)return false;
+  const it=DASH.find(x=>x.id===cb.dataset.dwTog);
+  if(it){it.on=cb.checked;saveDash();redraw()}
+  return true;
+}
+function findCircuitForRace(r){
+  if(!ckAll||!r)return null;
+  const q=fold(r.circuit||''),g=fold(r.name||'');
+  return ckAll.find(c=>fold(c.n)===q||fold(c.k)===q||q.includes(fold(c.k))||fold(c.n).includes(q))||ckAll.find(c=>c.now&&g&&fold(c.co)&&g.includes(fold(c.co)))||null;
+}
+function onThisDayRaces(limit=4){
+  if(!years)return[];
+  const now=new Date(),mm=now.getMonth()+1,dd=now.getDate(),dayOfYr=m=>m[0]*31+m[1];
+  const cur=dayOfYr([mm,dd]);
+  const out=[];
+  for(const [yStr,Z] of Object.entries(years)){
+    const y=+yStr;if(!Z?.r)continue;
+    Z.r.forEach((r,idx)=>{
+      if(!r[1]||r[5]==null)return;
+      const [yy,m,d]=r[1].split('-').map(Number);if(!m||!d)return;
+      const diff=Math.abs(dayOfYr([m,d])-cur);
+      const wrap=Math.min(diff,372-diff);
+      if(wrap<=3){
+        const A=yrows(y),win=A.flatMap(a=>a.r.d.map(o=>({o,a,v:o.r[idx]}))).find(x=>x.v===1);
+        out.push({y,idx,date:r[1],name:gp(r[0]),circuit:r[2],wrap,winId:win?.o.i,winName:win?D.drivers[win.o.i]?.n:'',team:win?.a.r.n||'',col:win?pal(win.a.r.c,y,win.a.t.co).h:'#e10600'});
+      }
+    });
+  }
+  out.sort((a,b)=>a.wrap-b.wrap||b.y-a.y);
+  return out.slice(0,limit);
+}
 function lvOverview(ctx){
   const d1=ctx.drivers[0]?.pts||0,t1=ctx.teams[0]?.pts||0;
   const drvList=ctx.drivers.slice(0,10).map(x=>`<li style="--c:${x.col}"><span class="p">${x.pos}.</span><div><a href="#jezdec-${esc(x.id)}-${Y1}">${esc(x.d.n)}</a><small>${esc(x.team)}</small></div><span class="lform">${x.form.map(fBadge).join('')}</span><span class="pts">${nf(x.pts)}</span></li>`).join('');
   const tmList=ctx.teams.map(x=>`<li style="--c:${x.col}"><span class="p">${x.pos}.</span><div><a href="#${esc(x.lineId)}-${Y1}">${esc(x.name)}</a><small>${esc(x.drvs.join(' · '))}</small></div><span class="gap">${x.pos===1?'–':'−'+nf(rnd(t1-x.pts))}</span><span class="pts">${nf(x.pts)}</span></li>`).join('');
-  const lr=ctx.lastRace;
-  const lastHtml=lr?`<div class="lcard" style="margin-top:18px;border-top-color:${lr.winCol}"><div class="lcard-h"><h2>${_('Poslední závod')}: ${esc(lr.name)} (${dstr(lr.date)})</h2><button type="button" data-lr="${lr.idx}">${_('Kompletní výsledky')} →</button></div><div class="lpod">${lr.res.slice(0,3).map((x,i)=>`<article style="--c:${pal(x.a.r.c,Y1,x.a.t.co).h}"><span class="rk f">${i+1}.</span><h3><a href="#jezdec-${esc(x.o.i)}-${Y1}">${esc(D.drivers[x.o.i].n)}</a></h3><p><a href="#${esc(x.a.t.i)}-${Y1}">${esc(x.a.r.n)}</a></p></article>`).join('')}</div><div class="lchips">${lr.pole?`<span>${_('Pole position:')} <b>${esc(D.drivers[lr.pole]?.n||lr.pole)}</b></span>`:''}${lr.fl?`<span>${_('Nejrychlejší kolo:')} <b>${esc(D.drivers[lr.fl]?.n||lr.fl)}</b></span>`:''}${lr.laps?`<span>${pl(lr.laps,'kolo','kola','kol')}</span>`:''}<span>${esc(lr.circuit)}</span></div></div>`:'';
-  const chartHtml=`<div class="lcard" style="margin-top:18px"><div class="lcard-h"><h2>${_('Souboj o titul')} (${_('Top 5')})</h2><button type="button" data-go-sea="1">${_('Otevřít celý průběh sezony')} →</button></div><div class="lchart" id="lvch"></div></div>`;
-  return`<div class="lgrid2"><div class="lcard"><div class="lcard-h"><h2>${_('Pořadí jezdců')}</h2><button type="button" data-lt="standings" data-ls="d">${_('Celé pořadí')} →</button></div><ol class="lmini">${drvList}</ol></div><div class="lcard"><div class="lcard-h"><h2>${_('Pohár konstruktérů')}</h2><button type="button" data-lt="standings" data-ls="t">${_('Detail konstruktérů')} →</button></div><ol class="lmini">${tmList}</ol></div></div>${lastHtml}${chartHtml}`;
+  const lr=ctx.lastRace,nr=ctx.nextRace;
+  const cards={
+    'next-race':w=>{
+      if(!nr)return`<div class="lcard${w.wide?' wide':''}"><div class="lcard-h"><h2>${_('Příští závod')}</h2><button type="button" data-go-set="calendar">${_('Kalendář .ics')} →</button></div><p class="ldash-empty">${_('Všechny závody sezony {0} jsou odjeté.',Y1)}</p></div>`;
+      const ck=findCircuitForRace(nr),svg=ck?ckThumb(ck):'';
+      const localDt=isFinite(nr.ts)?new Date(nr.ts).toLocaleString(LANG,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):dstr(nr.date);
+      return`<div class="lcard${w.wide?' wide':''}" style="border-top-color:var(--red)"><div class="lcard-h"><h2>${_('Příští závod')} · R${nr.round}</h2><button type="button" data-go-set="calendar">${_('Kalendář .ics')} →</button></div>
+        <div class="${svg?'ldash-nr':''}">
+          <div>
+            <b class="f" style="font-size:21px;display:block">${esc(nr.name)}</b>
+            <p style="margin:3px 0 0;font-size:14px;color:var(--mut)">${esc(localDt)} · ${esc(nr.circuit)}</p>
+            <div class="lcd" id="ldash-cd"></div>
+            <div class="ldash-nr-act">
+              <button type="button" data-ics-round="${nr.round}">📅 ${_('Přidat do kalendáře (.ics)')}</button>
+              ${ck?`<button type="button" data-go-ck="${esc(ck.id)}">${_('Detail okruhu')} →</button>`:''}
+            </div>
+          </div>
+          ${svg?`<div class="ldash-nr-map">${svg}</div>`:''}
+        </div>
+      </div>`;
+    },
+    'my-picks':w=>{
+      const favKeys=[...new Set(SECS.flatMap(g=>g.items))];
+      const rows=[];
+      for(const k of favKeys){
+        if(k.startsWith('d:')){
+          const id=k.slice(2),x=ctx.dm[id];
+          if(x)rows.push(`<li style="--c:${x.col}"><span class="p">${x.pos}.</span><div><a href="#jezdec-${esc(x.id)}-${Y1}">${esc(x.d.n)}</a><small>${esc(x.team)}</small></div><span class="lform">${x.form.map(fBadge).join('')}</span><span class="pts">${nf(x.pts)}</span></li>`);
+        }else if(k.startsWith('t:')){
+          const lid=k.slice(2),t=ctx.teams.find(x=>x.lineId===lid);
+          if(t)rows.push(`<li style="--c:${t.col}"><span class="p">${t.pos}.</span><div><a href="#${esc(t.lineId)}-${Y1}">${esc(t.name)}</a><small>${esc(t.drvs.join(' · '))}</small></div><span class="gap">${t.pos===1?'–':'−'+nf(rnd(t1-t.pts))}</span><span class="pts">${nf(t.pts)}</span></li>`);
+        }
+      }
+      return`<div class="lcard${w.wide?' wide':''}" style="border-top-color:#ffd34d"><div class="lcard-h"><h2>★ ${_('Moji favorité')}</h2><button type="button" data-go-mine="1">${_('Můj výběr')} →</button></div>${rows.length?`<ol class="lmini">${rows.join('')}</ol>`:`<p class="ldash-empty">${_('Přidejte si hvězdičkou oblíbené týmy nebo jezdce v sekci Můj výběr a sledujte zde jejich aktuální výsledky.')}</p>`}</div>`;
+    },
+    'drivers':w=>`<div class="lcard${w.wide?' wide':''}"><div class="lcard-h"><h2>${_('Pořadí jezdců')}</h2><button type="button" data-lt="standings" data-ls="d">${_('Celé pořadí')} →</button></div><ol class="lmini">${drvList}</ol></div>`,
+    'constructors':w=>`<div class="lcard${w.wide?' wide':''}"><div class="lcard-h"><h2>${_('Pohár konstruktérů')}</h2><button type="button" data-lt="standings" data-ls="t">${_('Detail konstruktérů')} →</button></div><ol class="lmini">${tmList}</ol></div>`,
+    'last-race':w=>lr?`<div class="lcard${w.wide?' wide':''}" style="border-top-color:${lr.winCol}"><div class="lcard-h"><h2>${_('Poslední závod')}: ${esc(lr.name)} (${dstr(lr.date)})</h2><button type="button" data-lr="${lr.idx}">${_('Kompletní výsledky')} →</button></div><div class="lpod">${lr.res.slice(0,3).map((x,i)=>`<article style="--c:${pal(x.a.r.c,Y1,x.a.t.co).h}"><span class="rk f">${i+1}.</span><h3><a href="#jezdec-${esc(x.o.i)}-${Y1}">${esc(D.drivers[x.o.i].n)}</a></h3><p><a href="#${esc(x.a.t.i)}-${Y1}">${esc(x.a.r.n)}</a></p></article>`).join('')}</div><div class="lchips">${lr.pole?`<span>${_('Pole position:')} <b>${esc(D.drivers[lr.pole]?.n||lr.pole)}</b></span>`:''}${lr.fl?`<span>${_('Nejrychlejší kolo:')} <b>${esc(D.drivers[lr.fl]?.n||lr.fl)}</b></span>`:''}${lr.laps?`<span>${pl(lr.laps,'kolo','kola','kol')}</span>`:''}<span>${esc(lr.circuit)}</span></div></div>`:'',
+    'title-chart':w=>`<div class="lcard${w.wide?' wide':''}"><div class="lcard-h"><h2>${_('Souboj o titul')} (${_('Top 5')})</h2><button type="button" data-go-sea="1">${_('Otevřít celý průběh sezony')} →</button></div><div class="lchart" id="lvch"></div></div>`,
+    'on-this-day':w=>{
+      const items=onThisDayRaces(4);
+      return`<div class="lcard${w.wide?' wide':''}"><div class="lcard-h"><h2>${_('Dnes v historii F1')}</h2><button type="button" data-go-stats="1">${_('Statistiky')} →</button></div>${items.length?`<ul class="ldash-otd">${items.map(it=>`<li style="--c:${it.col}"><span class="yr f">${it.y}</span><div><b><a href="#sezona-${it.y}-zavod-${it.idx+1}">${esc(it.name)}</a></b><small>${dstr(it.date)} · ${it.winName?`${esc(it.winName)} (${esc(it.team)})`:esc(it.circuit)}</small></div></li>`).join('')}</ul>`:`<p class="ldash-empty">${_('V těchto dnech se v historii F1 žádná Velká cena nejela.')}</p>`}</div>`;
+    },
+    'h2h':w=>{
+      const pairs=ctx.A.filter(a=>a.r.d.length>=2).sort((a,b)=>(+a.r.o||99)-(+b.r.o||99)).slice(0,5).map(a=>{
+        const [dA,dB]=[...a.r.d].sort((x,y)=>y.s-x.s||y.t-x.t);
+        let wA=0,wB=0;
+        for(let i=0;i<ctx.done;i++){const vA=dA.r[i],vB=dB.r[i],nA=typeof vA==='number'?vA:999,nB=typeof vB==='number'?vB:999;if(vA!==''&&vB!==''&&nA!==nB){if(nA<nB)wA++;else wB++}}
+        return`<li style="--c:${pal(a.r.c,Y1,a.t.co).h}"><span class="p">${esc(D.drivers[dA.i].a||D.drivers[dA.i].l.slice(0,3))}</span><div><b>${esc(a.r.n)}</b><small>${esc(D.drivers[dA.i].l)} vs ${esc(D.drivers[dB.i].l)}</small></div><span class="pts">${wA} : ${wB}</span></li>`;
+      }).join('');
+      return`<div class="lcard${w.wide?' wide':''}"><div class="lcard-h"><h2>${_('Souboj týmových kolegů')}</h2><button type="button" data-lt="stats">${_('Všechny týmy')} →</button></div><ol class="lmini">${pairs}</ol></div>`;
+    }
+  };
+  const active=DASH.filter(w=>w.on);
+  const grid=active.length?`<div class="ldash-grid">${active.map(w=>cards[w.id]?.(w)||'').join('')}</div>`:`<div class="lcard"><p class="ldash-empty">${_('Všechny widgety jsou skryté. Zapněte si je přes tlačítko Upravit widgety.')}</p></div>`;
+  return`<div class="ldash-bar"><small>${_('Vlastní F1 Dashboard · {0} aktivních widgetů',active.length)}</small><button type="button" id="ldash-edit-btn" aria-expanded="${ldashEdit}">⚙ ${_('Upravit widgety')}</button></div>${ldashEdit?renderDashEditor(true):''}${grid}`;
 }
 function drawLvChart(ctx){
   const el=$('lvch');if(!el||!ctx.done)return;
@@ -827,11 +987,405 @@ function bindLive(){
   $('ltabs').addEventListener('click',e=>{const b=e.target.closest('[data-lt]');if(!b)return;lvTab=b.dataset.lt;drawLive();if(lvTab==='races')fetchLiveRace(lvRace+1)});
   $('lband').addEventListener('click',e=>{const b=e.target.closest('[data-lr]');if(!b)return;lvTab='races';lvRace=+b.dataset.lr;lvRaceSub='race';drawLive();fetchLiveRace(lvRace+1)});
   $('lbody').addEventListener('click',e=>{
+    if(e.target.closest('#ldash-edit-btn')){ldashEdit=!ldashEdit;drawLive();return}
+    if(handleDashEditClick(e,drawLive))return;
+    const icsR=e.target.closest('[data-ics-round]');if(icsR){downloadIcs({sessions:['race','quali','sprint'],alarm:icsCfg.alarm,onlyRound:+icsR.dataset.icsRound});return}
+    const gck=e.target.closest('[data-go-ck]');if(gck){circuits(gck.dataset.goCk,1);return}
+    const gset=e.target.closest('[data-go-set]');if(gset){setTab=gset.dataset.goSet;settings(1);return}
+    if(e.target.closest('[data-go-mine]')){home(1,'mine');return}
+    if(e.target.closest('[data-go-stats]')){stats(1);return}
     const lt=e.target.closest('[data-lt]');if(lt){lvTab=lt.dataset.lt;if(lt.dataset.ls)lvStand=lt.dataset.ls;drawLive();return}
     const ls=e.target.closest('[data-ls]');if(ls){lvStand=ls.dataset.ls;drawLive();return}
     const lr=e.target.closest('[data-lr]');if(lr&&!lr.disabled){lvTab='races';lvRace=+lr.dataset.lr;lvRaceSub='race';drawLive();fetchLiveRace(lvRace+1);return}
     const lrs=e.target.closest('[data-lrs]');if(lrs){lvRaceSub=lrs.dataset.lrs;drawLive();return}
     if(e.target.closest('[data-go-sea]')){season(Y1,1);return}
+  });
+  $('lbody').addEventListener('change',e=>{handleDashEditChange(e,drawLive)});
+}
+
+// ---- Kalendář .ics (klientský generátor + živý feed /api/calendar.ics)
+const ICS_KEY='f1-ics-v1';
+let icsCfg=(()=>{try{const v=JSON.parse(localStorage.getItem(ICS_KEY));if(v)return{race:v.race!==false,quali:v.quali!==false,sprint:v.sprint!==false,practice:!!v.practice,alarm:v.alarm??30}}catch{}return{race:true,quali:true,sprint:true,practice:false,alarm:30}})();
+const saveIcsCfg=()=>{try{localStorage.setItem(ICS_KEY,JSON.stringify(icsCfg))}catch{}};
+const icsDt=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
+const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+function icsSelectedSessions(){return['race','quali','sprint','practice'].filter(k=>icsCfg[k])}
+function icsFeedUrl(webcal){
+  const origin=location.protocol==='file:'?'https://f1tree.vercel.app':location.origin;
+  const sess=icsSelectedSessions().join(',')||'race';
+  const u=`${origin}/api/calendar.ics?year=${Y1}&sessions=${sess}&alarm=${icsCfg.alarm}`;
+  return webcal?u.replace(/^https?:/,'webcal:'):u;
+}
+function buildIcsText(opts={}){
+  const sess=new Set(opts.sessions||icsSelectedSessions());
+  if(!sess.size)sess.add('race');
+  const alarm=opts.alarm!=null?+opts.alarm:+icsCfg.alarm;
+  const onlyRound=opts.onlyRound||null;
+  const Z=years?.[Y1];
+  const events=[];
+  const addEv=(uid,startIso,durMin,summary,loc,desc)=>{
+    const ms=Date.parse(startIso);if(!isFinite(ms))return;
+    const lines=[
+      'BEGIN:VEVENT',
+      `UID:${uid}@f1tree.vercel.app`,
+      `DTSTAMP:${icsDt(Date.now())}`,
+      `DTSTART:${icsDt(ms)}`,
+      `DTEND:${icsDt(ms+durMin*60000)}`,
+      `SUMMARY:${icsEsc(summary)}`,
+      loc?`LOCATION:${icsEsc(loc)}`:'',
+      desc?`DESCRIPTION:${icsEsc(desc)}`:'',
+      ...(alarm>0?['BEGIN:VALARM',`TRIGGER:-PT${alarm}M`,'ACTION:DISPLAY',`DESCRIPTION:${icsEsc(summary)}`,'END:VALARM']:[]),
+      'END:VEVENT'
+    ].filter(Boolean);
+    events.push(lines.join('\r\n'));
+  };
+  const schList=lvApi.schedule?Object.values(lvApi.schedule).sort((a,b)=>+a.round-+b.round):[];
+  if(schList.length){
+    for(const r of schList){
+      const rnd=+r.round;if(onlyRound&&rnd!==onlyRound)continue;
+      const loc=[r.Circuit?.circuitName,r.Circuit?.Location?.locality,r.Circuit?.Location?.country].filter(Boolean).join(', ');
+      const nm=r.raceName||`Round ${rnd}`;
+      if(sess.has('practice')){
+        [['FirstPractice','FP1',60],['SecondPractice','FP2',60],['ThirdPractice','FP3',60]].forEach(([k,lb,d])=>{
+          if(r[k]?.date)addEv(`f1-${Y1}-r${rnd}-${lb.toLowerCase()}`,`${r[k].date}T${r[k].time||'12:00:00Z'}`,d,`F1: ${nm} – ${lb}`,loc,`Formula 1 ${Y1} – Round ${rnd}`);
+        });
+      }
+      if(sess.has('sprint')){
+        if(r.SprintQualifying?.date)addEv(`f1-${Y1}-r${rnd}-sq`,`${r.SprintQualifying.date}T${r.SprintQualifying.time||'14:00:00Z'}`,45,`F1: ${nm} – Sprint Qualifying`,loc,`Formula 1 ${Y1} – Round ${rnd}`);
+        if(r.Sprint?.date)addEv(`f1-${Y1}-r${rnd}-sprint`,`${r.Sprint.date}T${r.Sprint.time||'14:00:00Z'}`,60,`F1: ${nm} – Sprint`,loc,`Formula 1 ${Y1} – Round ${rnd}`);
+      }
+      if(sess.has('quali')&&r.Qualifying?.date)addEv(`f1-${Y1}-r${rnd}-quali`,`${r.Qualifying.date}T${r.Qualifying.time||'14:00:00Z'}`,60,`F1: ${nm} – ${_('Kvalifikace')}`,loc,`Formula 1 ${Y1} – Round ${rnd}`);
+      if(sess.has('race')&&r.date)addEv(`f1-${Y1}-r${rnd}-race`,`${r.date}T${r.time||'14:00:00Z'}`,120,`F1: ${nm}`,loc,`Formula 1 ${Y1} – Round ${rnd} · https://f1tree.vercel.app/#aktualni-sezona`);
+    }
+  }else if(Z?.r){
+    Z.r.forEach((r,i)=>{
+      const rnd=i+1;if(onlyRound&&rnd!==onlyRound)return;
+      if(sess.has('race')&&r[1])addEv(`f1-${Y1}-r${rnd}-race`,`${r[1]}T14:00:00Z`,120,`F1: ${gp(r[0])}`,r[2],`Formula 1 ${Y1} – Round ${rnd}`);
+    });
+  }
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//F1 Rodokmen//F1 Calendar//CS','CALSCALE:GREGORIAN','METHOD:PUBLISH',`X-WR-CALNAME:Formula 1 (${Y1})`,...events,'END:VCALENDAR',''].join('\r\n');
+}
+async function downloadIcs(opts={}){
+  if(!years)years=withAll(await load('data/years.json'));
+  if(!lvApi.schedule)await fetchLive(false);
+  const txt=buildIcsText(opts);
+  const blob=new Blob([txt],{type:'text/calendar;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=opts.onlyRound?`f1-${Y1}-round-${opts.onlyRound}.ics`:`f1-${Y1}-calendar.ics`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+// ---- Web Push notifikace (klientská správa + napojení na /api/push/*)
+const PUSH_KEY='f1-push-v1';
+let pushPrefs=(()=>{try{const v=JSON.parse(localStorage.getItem(PUSH_KEY));if(v)return{race:v.race!==false,quali:v.quali!==false,sprint:v.sprint!==false,results:v.results!==false,lead:v.lead||30}}catch{}return{race:true,quali:true,sprint:true,results:true,lead:30}})();
+const savePushPrefs=()=>{try{localStorage.setItem(PUSH_KEY,JSON.stringify(pushPrefs))}catch{}};
+let pushState={checked:false,supported:false,vapidKey:'',serverReady:false,subscribed:false,endpoint:'',perm:'default',msg:'',busy:false};
+function urlB64ToUint8(b64){
+  const pad='='.repeat((4-b64.length%4)%4),raw=atob((b64+pad).replace(/-/g,'+').replace(/_/g,'/'));
+  return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));
+}
+async function refreshPushState(){
+  pushState.supported='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window&&location.protocol!=='file:';
+  pushState.perm='Notification'in window?Notification.permission:'unsupported';
+  if(pushState.supported){
+    try{
+      const r=await fetch('/api/push/vapid');
+      if(r.ok){const j=await r.json();pushState.vapidKey=j.publicKey||'';pushState.serverReady=!!j.configured}
+    }catch{}
+    try{
+      const reg=await navigator.serviceWorker.ready;
+      const sub=await reg.pushManager.getSubscription();
+      pushState.subscribed=!!sub;pushState.endpoint=sub?.endpoint||'';
+    }catch{}
+  }
+  pushState.checked=true;
+  if(VIEW==='settings'&&setTab==='notifications')drawSettings();
+}
+async function subscribePush(){
+  if(!pushState.supported||pushState.busy)return;
+  pushState.busy=true;pushState.msg='';drawSettings();
+  try{
+    const perm=await Notification.requestPermission();
+    pushState.perm=perm;
+    if(perm!=='granted'){pushState.msg=_('Notifikace byly v prohlížeči zamítnuty.');return}
+    if(!pushState.vapidKey){pushState.msg=_('Server zatím nemá nastavené VAPID klíče. Místní testovací notifikace ale fungují.');return}
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToUint8(pushState.vapidKey)});
+    const res=await fetch('/api/push/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:sub.toJSON(),prefs:{...pushPrefs,lang:LANG,favs:[...new Set(SECS.flatMap(g=>g.items))]}})});
+    const j=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(j.error||'HTTP '+res.status);
+    pushState.subscribed=true;pushState.endpoint=sub.endpoint;
+    pushState.msg=_('Web Push notifikace jsou aktivní.');
+  }catch(err){
+    pushState.msg=_('Nepodařilo se aktivovat push notifikace: {0}',err.message||err);
+  }finally{pushState.busy=false;drawSettings()}
+}
+async function unsubscribePush(){
+  if(pushState.busy)return;
+  pushState.busy=true;pushState.msg='';drawSettings();
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription();
+    if(sub){
+      await fetch('/api/push/unsubscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})}).catch(()=>{});
+      await sub.unsubscribe();
+    }
+    pushState.subscribed=false;pushState.endpoint='';
+    pushState.msg=_('Web Push notifikace byly vypnuty.');
+  }catch(err){
+    pushState.msg=String(err.message||err);
+  }finally{pushState.busy=false;drawSettings()}
+}
+async function syncPushPrefs(){
+  savePushPrefs();
+  if(!pushState.subscribed||!pushState.endpoint)return;
+  try{
+    const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+    if(sub)await fetch('/api/push/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:sub.toJSON(),prefs:{...pushPrefs,lang:LANG,favs:[...new Set(SECS.flatMap(g=>g.items))]}})});
+  }catch{}
+}
+async function sendTestPush(){
+  pushState.busy=true;pushState.msg='';drawSettings();
+  try{
+    if(pushState.subscribed&&pushState.endpoint){
+      const r=await fetch('/api/push/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:pushState.endpoint,lang:LANG})});
+      if(r.ok){pushState.msg=_('Testovací push notifikace byla odeslána ze serveru.');return}
+    }
+    if('Notification'in window){
+      const perm=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+      pushState.perm=perm;
+      if(perm==='granted'&&'serviceWorker'in navigator){
+        const reg=await navigator.serviceWorker.ready;
+        await reg.showNotification('Rodokmen týmů F1',{body:_('Notifikace fungují! Takhle dorazí připomínka příští Velké ceny.'),icon:'/icons/icon-192.png',badge:'/icons/icon-192.png',data:{url:'/#aktualni-sezona'}});
+        pushState.msg=_('Lokální testovací notifikace byla zobrazena.');
+        return;
+      }
+    }
+    pushState.msg=_('Povolte prosím notifikace v prohlížeči.');
+  }catch(err){
+    pushState.msg=String(err.message||err);
+  }finally{pushState.busy=false;drawSettings()}
+}
+
+// ---- Záložka Nastavení (#nastaveni)
+const SET_TABS=[['dashboard','F1 Dashboard'],['notifications','Push notifikace'],['calendar','Kalendář .ics'],['widgets','Webové widgety'],['data','Data a aplikace']];
+let setTab='dashboard';
+let embCfg={type:'next-race',theme:'dark',lang:'',limit:5,team:'',height:290};
+async function settings(push){
+  setView('settings');if(push)location.hash='nastaveni';
+  for(const k of['--band','--two','--on','--red','--on2'])document.documentElement.style.removeProperty(k);
+  $('now').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',false));
+  if(!embCfg.team)embCfg.team=D.teams.find(t=>t.g==='now')?.i||'ferrari';
+  drawSettings();scrollTo(0,0);
+  if(!pushState.checked)refreshPushState();
+  if(!years)load('data/years.json').then(y=>{years=withAll(y);if(VIEW==='settings')drawSettings()}).catch(()=>{});
+}
+function embUrl(){
+  const origin=location.protocol==='file:'?'https://f1tree.vercel.app':location.origin;
+  const p=new URLSearchParams({type:embCfg.type,theme:embCfg.theme,lang:embCfg.lang||LANG});
+  if(embCfg.type==='standings-drivers'||embCfg.type==='standings-teams')p.set('limit',String(embCfg.limit));
+  if(embCfg.type==='team'&&embCfg.team)p.set('team',embCfg.team);
+  return`${origin}/widget.html?${p.toString()}`;
+}
+function embSnippet(){
+  const u=embUrl(),h=embCfg.height||290;
+  return`<iframe src="${u}" width="100%" height="${h}" style="border:0;max-width:520px;border-radius:8px;overflow:hidden" loading="lazy" title="F1 Rodokmen widget"></iframe>`;
+}
+function drawSettings(){
+  $('set-tabs').innerHTML=SET_TABS.map(([k,n])=>`<button type="button" role="tab" data-st="${k}" aria-pressed="${k===setTab}">${_(n)}</button>`).join('');
+  const b=$('set-body');
+  if(setTab==='dashboard'){
+    b.innerHTML=`<div class="set-grid">
+      <div class="set-card wide">
+        <h2>${_('In-app widgety (vlastní F1 Dashboard)')}</h2>
+        <p>${_('Vyberte, které karty se zobrazují v přehledu Aktuální sezony, změňte jejich pořadí nebo šířku.')}</p>
+        ${renderDashEditor(false)}
+        <div class="set-actions"><button type="button" class="set-btn pri" data-set-act="open-live">${_('Otevřít F1 Dashboard')} →</button></div>
+      </div>
+    </div>`;
+    return;
+  }
+  if(setTab==='notifications'){
+    const isIos=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone;
+    const badgeCls=pushState.subscribed?'ok':pushState.perm==='denied'?'err':pushState.serverReady?'':'warn';
+    const badgeTxt=pushState.subscribed?_('Aktivní'):pushState.perm==='denied'?_('Zablokováno v prohlížeči'):!pushState.supported?_('Nepodporováno'):pushState.serverReady?_('Neaktivní'):_('Vyžaduje VAPID na serveru');
+    b.innerHTML=`<div class="set-grid">
+      <div class="set-card wide">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px">
+          <h2 style="margin:0">${_('Web Push notifikace')}</h2>
+          <span class="set-badge ${badgeCls}"><i></i>${esc(badgeTxt)}</span>
+        </div>
+        <p>${_('Dostávejte upozornění před startem kvalifikace, sprintu a Velké ceny nebo po zveřejnění výsledků – i když je aplikace zavřená.')}</p>
+        <div class="set-checks">
+          <label><input type="checkbox" data-pp="race"${pushPrefs.race?' checked':''}> ${_('Závod (GP)')}</label>
+          <label><input type="checkbox" data-pp="quali"${pushPrefs.quali?' checked':''}> ${_('Kvalifikace')}</label>
+          <label><input type="checkbox" data-pp="sprint"${pushPrefs.sprint?' checked':''}> ${_('Sprint')}</label>
+          <label><input type="checkbox" data-pp="results"${pushPrefs.results?' checked':''}> ${_('Nové výsledky')}</label>
+        </div>
+        <div class="set-row">
+          <label for="pp-lead">${_('Upozornit před startem')}</label>
+          <select id="pp-lead" data-pp-lead="1">
+            ${[15,30,60,120].map(m=>`<option value="${m}"${+pushPrefs.lead===m?' selected':''}>${_('{0} minut předem',m)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="set-actions">
+          ${pushState.subscribed
+            ?`<button type="button" class="set-btn" data-set-act="push-off"${pushState.busy?' disabled':''}>${_('Vypnout push notifikace')}</button>`
+            :`<button type="button" class="set-btn pri" data-set-act="push-on"${pushState.busy||!pushState.supported||pushState.perm==='denied'?' disabled':''}>${_('Zapnout Web Push notifikace')}</button>`}
+          <button type="button" class="set-btn" data-set-act="push-test"${pushState.busy?' disabled':''}>${_('Poslat testovací notifikaci')}</button>
+        </div>
+        ${pushState.msg?`<p class="set-note ok">${esc(pushState.msg)}</p>`:''}
+        ${isIos?`<p class="set-note warn">${_('Na iPhonu a iPadu vyžaduje Apple pro Web Push nejprve přidání aplikace na plochu (Sdílet → Přidat na plochu) a otevření z ikony na ploše.')}</p>`:''}
+        ${!pushState.serverReady&&pushState.checked?`<p class="set-note">${_('Pro plné push notifikace na pozadí nastavte na Vercelu proměnné prostředí VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, UPSTASH_REDIS_REST_URL a UPSTASH_REDIS_REST_TOKEN.')}</p>`:''}
+      </div>
+    </div>`;
+    return;
+  }
+  if(setTab==='calendar'){
+    const feedHttp=icsFeedUrl(false),feedWebcal=icsFeedUrl(true);
+    b.innerHTML=`<div class="set-grid">
+      <div class="set-card wide">
+        <h2>${_('Kalendář Formule 1 (.ics)')}</h2>
+        <p>${_('Přidejte si všechny závody sezony {0} přímo do Apple Calendar, Google Calendar nebo Outlooku včetně automatického upozornění před startem.',Y1)}</p>
+        <div class="set-checks">
+          <label><input type="checkbox" data-ics="race"${icsCfg.race?' checked':''}> ${_('Závod (GP)')}</label>
+          <label><input type="checkbox" data-ics="quali"${icsCfg.quali?' checked':''}> ${_('Kvalifikace')}</label>
+          <label><input type="checkbox" data-ics="sprint"${icsCfg.sprint?' checked':''}> ${_('Sprint & Sprint Quali')}</label>
+          <label><input type="checkbox" data-ics="practice"${icsCfg.practice?' checked':''}> ${_('Tréninky (FP1–FP3)')}</label>
+        </div>
+        <div class="set-row">
+          <label for="ics-alarm">${_('Připomínka v kalendáři (VALARM)')}</label>
+          <select id="ics-alarm">
+            ${[[0,_('Bez připomínky')],[15,_('15 minut předem')],[30,_('30 minut předem')],[60,_('1 hodinu předem')]].map(([v,lb])=>`<option value="${v}"${+icsCfg.alarm===v?' selected':''}>${esc(lb)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="set-actions">
+          <button type="button" class="set-btn pri" data-set-act="ics-dl">📅 ${_('Stáhnout soubor .ics ({0})',Y1)}</button>
+          <a class="set-btn" href="${esc(feedWebcal)}">↻ ${_('Odebírat živý kalendář (webcal)')}</a>
+          <button type="button" class="set-btn" data-set-act="ics-copy">${_('Kopírovat URL kalendáře')}</button>
+        </div>
+        <textarea class="set-code" readonly aria-label="URL kalendáře">${esc(feedHttp)}</textarea>
+        <p class="set-note" id="ics-msg" hidden></p>
+      </div>
+    </div>`;
+    return;
+  }
+  if(setTab==='widgets'){
+    const nowTeams=D.teams.filter(t=>t.g==='now');
+    const prevSrc=location.protocol==='file:'?`widget.html?${new URL(embUrl()).searchParams}`:embUrl();
+    b.innerHTML=`<div class="set-grid">
+      <div class="set-card">
+        <h2>${_('Konfigurátor webového widgetu')}</h2>
+        <p>${_('Vložte si živý F1 widget na vlastní web, do Notionu, Home Assistantu nebo OBS.')}</p>
+        <div class="set-row"><label for="ew-type">${_('Typ widgetu')}</label>
+          <select id="ew-type">
+            ${[['next-race',_('Příští závod & okruh')],['standings-drivers',_('Pořadí jezdců')],['standings-teams',_('Pohár konstruktérů')],['on-this-day',_('Dnes v historii F1')],['team',_('Karta týmu')]].map(([v,lb])=>`<option value="${v}"${embCfg.type===v?' selected':''}>${esc(lb)}</option>`).join('')}
+          </select>
+        </div>
+        ${embCfg.type==='team'?`<div class="set-row"><label for="ew-team">${_('Tým')}</label><select id="ew-team">${nowTeams.map(t=>`<option value="${esc(t.i)}"${embCfg.team===t.i?' selected':''}>${esc(t.n)}</option>`).join('')}</select></div>`:''}
+        ${embCfg.type==='standings-drivers'||embCfg.type==='standings-teams'?`<div class="set-row"><label for="ew-lim">${_('Počet řádků')}</label><select id="ew-lim">${[3,5,10].map(n=>`<option value="${n}"${+embCfg.limit===n?' selected':''}>Top ${n}</option>`).join('')}</select></div>`:''}
+        <div class="set-row"><label for="ew-theme">${_('Vzhled')}</label>
+          <select id="ew-theme">
+            ${[['dark',_('Tmavý (F1)')],['light',_('Světlý')],['transparent',_('Průhledný')]].map(([v,lb])=>`<option value="${v}"${embCfg.theme===v?' selected':''}>${esc(lb)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="set-row"><label for="ew-lang">${_('Jazyk')}</label>
+          <select id="ew-lang">
+            <option value="">${_('Podle aplikace')} (${LANG.toUpperCase()})</option>
+            ${Object.entries(LANGS).map(([k,n])=>`<option value="${k}"${embCfg.lang===k?' selected':''}>${esc(n)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="set-row"><label for="ew-h">${_('Výška (px)')}</label>
+          <select id="ew-h">${[220,290,360,440].map(h=>`<option value="${h}"${+embCfg.height===h?' selected':''}>${h} px</option>`).join('')}</select>
+        </div>
+        <textarea class="set-code" id="ew-code" readonly aria-label="HTML embed kód">${esc(embSnippet())}</textarea>
+        <div class="set-actions">
+          <button type="button" class="set-btn pri" data-set-act="ew-copy">${_('Kopírovat embed kód')}</button>
+          <a class="set-btn" href="${esc(prevSrc)}" target="_blank" rel="noopener">${_('Otevřít samostatně')} ↗</a>
+        </div>
+        <p class="set-note" id="ew-msg" hidden></p>
+      </div>
+      <div class="set-card">
+        <h2>${_('Živý náhled')}</h2>
+        <p>${_('Náhled odpovídá přesně tomu, co uvidí návštěvníci na vašem webu.')}</p>
+        <div class="set-prev${embCfg.theme==='light'?' light':''}">
+          <iframe src="${esc(prevSrc)}" height="${embCfg.height}" title="${_('Náhled widgetu')}"></iframe>
+        </div>
+      </div>
+    </div>`;
+    return;
+  }
+  if(setTab==='data'){
+    b.innerHTML=`<div class="set-grid">
+      <div class="set-card">
+        <h2>${_('Aplikace a obrázky')}</h2>
+        <p>${_('Správa nainstalované aplikace (PWA) a vlastních nahraných fotek či log uložených v prohlížeči.')}</p>
+        <div class="set-actions">
+          <button type="button" class="set-btn" data-set-act="open-img">${_('Vlastní fotky a loga')}</button>
+          ${pwaPrompt?`<button type="button" class="set-btn pri" data-set-act="pwa-go">${_('Nainstalovat aplikaci')}</button>`:''}
+        </div>
+      </div>
+      <div class="set-card">
+        <h2>${_('Záloha nastavení a Můj výběr')}</h2>
+        <p>${_('Exportujte nebo obnovte své sekce v Můj výběr, rozložení F1 Dashboardu a preference kalendáře.')}</p>
+        <div class="set-actions">
+          <button type="button" class="set-btn" data-set-act="exp-json">${_('Exportovat zálohu (.json)')}</button>
+          <label class="set-btn" style="cursor:pointer">${_('Importovat zálohu')}<input type="file" id="set-imp" accept="application/json" hidden></label>
+        </div>
+        <p class="set-note" id="data-msg" hidden></p>
+      </div>
+    </div>`;
+  }
+}
+function bindSettings(){
+  $('set-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;setTab=b.dataset.st;drawSettings()});
+  $('set-body').addEventListener('click',async e=>{
+    if(handleDashEditClick(e,drawSettings))return;
+    const act=e.target.closest('[data-set-act]');if(!act)return;
+    const k=act.dataset.setAct;
+    if(k==='open-live')return liveHub(1);
+    if(k==='push-on')return subscribePush();
+    if(k==='push-off')return unsubscribePush();
+    if(k==='push-test')return sendTestPush();
+    if(k==='ics-dl')return downloadIcs();
+    if(k==='ics-copy'){try{await navigator.clipboard.writeText(icsFeedUrl(false));const m=$('ics-msg');if(m){m.hidden=false;m.className='set-note ok';m.textContent=_('URL kalendáře zkopírována do schránky.')}}catch{}return}
+    if(k==='ew-copy'){try{await navigator.clipboard.writeText(embSnippet());const m=$('ew-msg');if(m){m.hidden=false;m.className='set-note ok';m.textContent=_('HTML kód widgetu zkopírován do schránky.')}}catch{}return}
+    if(k==='open-img'){$('is').textContent='';saved();$('id').showModal();return}
+    if(k==='pwa-go'&&pwaPrompt){pwaPrompt.prompt();try{await pwaPrompt.userChoice}catch{};pwaPrompt=null;drawSettings();return}
+    if(k==='exp-json'){
+      const payload={v:1,exportedAt:new Date().toISOString(),fav:{v:2,groups:SECS},dash:DASH,ics:icsCfg,push:pushPrefs};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='f1tree-backup.json';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    }
+  });
+  $('set-body').addEventListener('change',async e=>{
+    if(handleDashEditChange(e,drawSettings))return;
+    const pp=e.target.closest('[data-pp]');if(pp){pushPrefs[pp.dataset.pp]=pp.checked;syncPushPrefs();return}
+    if(e.target.id==='pp-lead'){pushPrefs.lead=+e.target.value;syncPushPrefs();return}
+    const ic=e.target.closest('[data-ics]');if(ic){icsCfg[ic.dataset.ics]=ic.checked;saveIcsCfg();drawSettings();return}
+    if(e.target.id==='ics-alarm'){icsCfg.alarm=+e.target.value;saveIcsCfg();drawSettings();return}
+    if(e.target.id==='ew-type'){embCfg.type=e.target.value;drawSettings();return}
+    if(e.target.id==='ew-team'){embCfg.team=e.target.value;drawSettings();return}
+    if(e.target.id==='ew-lim'){embCfg.limit=+e.target.value;drawSettings();return}
+    if(e.target.id==='ew-theme'){embCfg.theme=e.target.value;drawSettings();return}
+    if(e.target.id==='ew-lang'){embCfg.lang=e.target.value;drawSettings();return}
+    if(e.target.id==='ew-h'){embCfg.height=+e.target.value;drawSettings();return}
+    if(e.target.id==='set-imp'){
+      const f=e.target.files?.[0];e.target.value='';if(!f)return;
+      const m=$('data-msg');
+      try{
+        const j=JSON.parse(await f.text());
+        if(j.fav?.groups&&Array.isArray(j.fav.groups)){SECS=j.fav.groups;saveFav();favCount()}
+        if(Array.isArray(j.dash)){DASH=j.dash;saveDash()}
+        if(j.ics){icsCfg={...icsCfg,...j.ics};saveIcsCfg()}
+        if(j.push){pushPrefs={...pushPrefs,...j.push};savePushPrefs()}
+        if(m){m.hidden=false;m.className='set-note ok';m.textContent=_('Záloha byla úspěšně obnovena.')}
+      }catch{if(m){m.hidden=false;m.className='set-note warn';m.textContent=_('Soubor zálohy se nepodařilo načíst.')}}
+    }
   });
 }
 
@@ -1431,9 +1985,337 @@ function drawPick(){
 const step=n=>{const L=seasons(T.i),s=L[L.indexOf(S)+n];if(s)go(T.i,s.y,1)};
 const parse=h=>{const m=/^#?(.+)-(\d{4})$/.exec(h||'');return m&&byK[m[1]]?[m[1],+m[2]]:null};
 
+// ---- chytré vyhledávání napříč celým webem (týmy, jezdci, vozy, okruhy, sezony, závody, sekce)
+let gsIdx=null,gsCk=null,gsCkP=null,gsYrP=null,gsRes=[],gsCur=-1,gsOpen=false;
+const GS_REC_KEY='f1-gs-rec';
+const gsLoadRec=()=>{try{const a=JSON.parse(localStorage.getItem(GS_REC_KEY)||'[]');return Array.isArray(a)?a.slice(0,5):[]}catch{return[]}};
+const gsSaveRec=it=>{
+  if(!it?.act)return;
+  const rec=gsLoadRec().filter(x=>x.id!==it.id);
+  rec.unshift({id:it.id,t:it.t,u:it.u,m:it.m||'',act:it.act});
+  try{localStorage.setItem(GS_REC_KEY,JSON.stringify(rec.slice(0,5)))}catch{}
+};
+const gsEnsureCk=()=>{
+  if(ckAll)return gsCk=ckAll;
+  if(gsCk)return gsCk;
+  if(!gsCkP)gsCkP=load('data/circuits.json').then(a=>{gsCk=a;if(gsOpen)gsUpdate()}).catch(()=>{});
+  return null;
+};
+const gsEnsureYr=()=>{
+  if(years)return years;
+  if(!gsYrP)gsYrP=load('data/years.json').then(a=>{years=withAll(a);if(gsOpen)gsUpdate()}).catch(()=>{});
+  return null;
+};
+function gsBuild(){
+  if(gsIdx)return gsIdx;
+  const C=careers(),cars=[];
+  for(const t of D.teams){
+    for(const r of byT[t.i]||[]){
+      r.k.forEach((k,ki)=>{
+        const sp=D.specs[k.i]||{};
+        const eng=(k.e||[]).join(', '),ds=(sp.ds||[]).join(', ');
+        cars.push({n:k.n,fn:fold(k.n),t:t.i,tn:r.n,c:r.c,co:t.co,y:r.y,w:r.w||0,m:!!r.m,ki,eng,feng:fold(eng),ds,fds:fold(ds)});
+      });
+    }
+  }
+  const drv=Object.entries(D.drivers).filter(([i])=>C[i]).map(([i,d])=>{
+    const l=C[i],cnt={};for(const e of l)cnt[e.r.c]=(cnt[e.r.c]||0)+e.o.s+.01;
+    const mc=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0],me=l.find(e=>e.r.c===mc);
+    const tms=[...new Set(l.map(e=>e.r.n))];
+    return{i,d,l,mc,mp:pal(mc,me.y,me.co),fn:fold(d.n),fl:fold(d.l),fa:fold(d.a||''),ftms:fold(tms.join(' ')),tms,a:l[0].y,b:l[l.length-1].y};
+  });
+  const teams=D.teams.map(t=>({t,fn:fold(t.n),fe:t.e.map(e=>({e,fn:fold(e.n)})),fall:fold(t.n+' '+t.e.map(e=>e.n).join(' '))}));
+  gsIdx={cars,drv,teams};return gsIdx;
+}
+function gsHl(text,toks){
+  const s=String(text??'');if(!toks.length)return esc(s);
+  const f=fold(s);let ranges=[];
+  for(const tk of toks){
+    if(tk.length<2)continue;
+    let p=0;while((p=f.indexOf(tk,p))>=0){ranges.push([p,p+tk.length]);p+=tk.length}
+  }
+  if(!ranges.length)return esc(s);
+  ranges.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
+  const m=[];for(const r of ranges){const l=m[m.length-1];if(l&&r[0]<=l[1])l[1]=Math.max(l[1],r[1]);else m.push([...r])}
+  let out='',i=0;
+  for(const[a,b]of m){out+=esc(s.slice(i,a))+'<mark>'+esc(s.slice(a,b))+'</mark>';i=b}
+  return out+esc(s.slice(i));
+}
+const gsBadge=(txt,bg,co)=>`<span class="gs-b" style="--c:${bg||'#22222c'};--co:${co||'#fff'}"><i>${esc(txt)}</i></span>`;
+const gsSections=()=>[
+  {id:'sec:live',t:_('Aktuální sezona')+' '+Y1,u:_('Živý přehled, pořadí, kvalifikace a odpočet'),kw:'aktualni sezona live hub kalendar odpocet tabulka poradi current season standings',ico:gsBadge('LIVE','#e10600','#fff'),m:_('Sekce'),act:{k:'live'}},
+  {id:'sec:teams',t:_('Rodokmen týmů'),u:_('Týmové linie 1950–{0}',Y1),kw:'rodokmen tymu tymy linie historie teams timeline family tree',ico:gsBadge('F1','#22222c','#fff'),m:_('Sekce'),act:{k:'home',m:'teams'}},
+  {id:'sec:drivers',t:_('Rodokmen jezdců'),u:_('Kariéry všech jezdců 1950–{0}',Y1),kw:'rodokmen jezdcu jezdci kariery drivers careers',ico:gsBadge('DRV','#22222c','#fff'),m:_('Sekce'),act:{k:'home',m:'drivers'}},
+  {id:'sec:season',t:_('Sezony'),u:_('Průběh šampionátu a výsledky po závodech'),kw:'sezony sampionat zavody prubeh seasons championship races',ico:gsBadge(String(Y1),'#22222c','#fff'),m:_('Sekce'),act:{k:'season',y:Y1}},
+  {id:'sec:circuits',t:_('Závodní okruhy F1'),u:_('Mapy tratí, tribuny, DRS, Straight Mode a zatáčky'),kw:'okruhy trate mapy zatacky drs tribuny circuits tracks maps',ico:gsBadge('GP','#22222c','#fff'),m:_('Sekce'),act:{k:'circuits'}},
+  {id:'sec:stats',t:_('Statistiky'),u:_('Mistři, vítězové, žebříčky a rekordy F1'),kw:'statistiky zebricek mistri vitezove statistics leaderboards',ico:gsBadge('STAT','#22222c','#fff'),m:_('Sekce'),act:{k:'stats',tab:'champ'}},
+  {id:'sec:rec',t:_('Statistiky')+' · '+_('Rekordy'),u:_('Nejmladší vítězové, nejdelší série, nejvíc výher'),kw:'rekordy serie nejmladsi nejstarsi records streaks youngest',ico:gsBadge('REC','#e10600','#fff'),m:_('Statistiky'),act:{k:'stats',tab:'rec'}},
+  {id:'sec:mine',t:_('Můj výběr'),u:_('Vlastní sekce oblíbených týmů a jezdců'),kw:'muj vyber oblibene hvezdicky my picks favorites',ico:gsBadge('★','#22222c','#ffd34d'),m:_('Sekce'),act:{k:'home',m:'mine'}},
+  {id:'sec:set',t:_('Nastavení'),u:_('Vlastní fotky, loga, záloha a export dat'),kw:'nastaveni zaloha export import fotky loga settings backup',ico:gsBadge('⚙','#22222c','#fff'),m:_('Sekce'),act:{k:'settings'}}
+];
+function gsQuery(raw){
+  const q0=raw.trim(),qf=fold(q0);if(!qf)return[];
+  const idx=gsBuild(),ckList=ckAll||gsEnsureCk()||[];
+  const toks=qf.split(/\s+/).filter(Boolean);
+  const yTok=toks.find(x=>/^(19[5-9]\d|20[0-2]\d)$/.test(x));
+  const yr=yTok&&+yTok>=Y0&&+yTok<=Y1?+yTok:null;
+  const rest=toks.filter(x=>x!==yTok),rq=rest.join(' ');
+  const groups=[];
+  const pushG=(title,items)=>{if(items.length)groups.push({title,items})};
+
+  // 1. Přímé / kombinované shody (rok + tým, rok + jezdec, rok + GP/okruh, jezdec + tým, čistý rok)
+  const direct=[];
+  if(yr&&!rest.length){
+    if(yr===Y1)direct.push({id:'dir:live',t:_('Aktuální sezona')+' '+Y1,u:_('Živý přehled, pořadí, kvalifikace a odpočet'),ico:gsBadge('LIVE','#e10600','#fff'),m:_('Živě'),act:{k:'live'}});
+    const Z=years?.[yr],ch=Z?.d?.find(x=>x[3]),kc=Z?.t?.find(x=>x[3]);
+    const sub=Z?[ch?_('Mistr světa')+': '+D.drivers[ch[0]]?.n:'',kc?Z.n[kc[0]]:'',pl(Z.r.length,'závod','závody','závodů')].filter(Boolean).join(' · '):_('Průběh šampionátu a výsledky všech závodů');
+    direct.push({id:'sea:'+yr,t:_('Sezona')+' '+yr,u:sub,ico:gsBadge(String(yr),'#e10600','#fff'),m:_('Sezona'),act:{k:'season',y:yr}});
+  }else if(yr&&rq){
+    // Tým + rok (např. "Ferrari 2004", "Brawn 2009")
+    for(const{t,fall}of idx.teams){
+      const sc=hit(rq,fall);if(sc>2)continue;
+      const r=(byT[t.i]||[]).find(x=>x.y===yr);if(!r)continue;
+      const p=pal(r.c,yr,t.co);
+      const sub=[r.k.map(k=>k.n).slice(0,2).join(', '),+r.o?_('{0}. místo',r.o):'',r.w?pl(r.w,'výhra','výhry','výher'):''].filter(Boolean).join(' · ');
+      direct.push({sc,w:r.w*10+(r.m?100:0),id:`ts:${t.i}:${yr}`,t:`${r.n} ${yr}`,u:sub||t.n,ico:tag(r.c,r.n,p),m:_('Sezona týmu'),act:{k:'team',t:t.i,y:yr}});
+    }
+    // Jezdec + rok (např. "Schumacher 2004", "Senna 1988")
+    for(const x of idx.drv){
+      const sc=x.fa===rq?0:hit(rq,x.fn);if(sc>2)continue;
+      const es=x.l.filter(e=>e.y===yr);if(!es.length)continue;
+      const e=es.sort((a,b)=>b.o.s-a.o.s)[0],p=pal(e.r.c,yr,e.co);
+      const sub=[es.map(z=>z.r.n).join(' / '),e.o.m?_('Mistr světa'):+e.o.c?_('{0}. v šampionátu',e.o.c):'',e.o.w?pl(e.o.w,'výhra','výhry','výher'):''].filter(Boolean).join(' · ');
+      direct.push({sc,w:(e.o.m?100:0)+e.o.w*10+x.d.s,id:`ds:${x.i}:${yr}`,t:`${x.d.n} · ${yr}`,u:sub,ico:gsBadge(x.d.a||x.d.l.slice(0,3).toUpperCase(),p.m,p.o),m:_('Sezona jezdce'),act:{k:'driver',i:x.i,y:yr}});
+    }
+    // Velká cena / okruh + rok (např. "Monza 2024", "Monako 1988")
+    const Z=gsEnsureYr()?.[yr];
+    if(Z){
+      Z.r.forEach((rc,ri)=>{
+        const gnm=gp(rc[0]),ckm=ckList.find(c=>c.k===rc[2]);
+        const hay=fold([gnm,rc[0],rc[2]||'',ckm?.n||'',ckm?.ci||'',ckm?.co||''].join(' '));
+        const sc=hit(rq,hay);
+        if(sc<=2){
+          const A=yrows(yr),w=A.flatMap(a=>a.r.d.filter(o=>o.r[ri]===1).map(o=>D.drivers[o.i]?.n)).filter(Boolean)[0];
+          direct.push({sc,w:50-ri,id:`gp:${yr}:${ri}`,t:`${gnm} ${yr}`,u:[rc[2],dstr(rc[1]),w?_('Vítěz')+': '+w:''].filter(Boolean).join(' · '),ico:gsBadge(D.rounds[yr]?.[ri]||'GP','#e10600','#fff'),m:_('Závod'),act:{k:'race',y:yr,r:ri}});
+        }
+      });
+    }
+    direct.sort((a,b)=>(a.sc??0)-(b.sc??0)||(b.w||0)-(a.w||0));
+  }else if(rest.length>=2){
+    // Jezdec + tým (např. "Schumacher Ferrari", "Senna McLaren")
+    for(const x of idx.drv){
+      const all=x.fn+' '+x.ftms;
+      if(!rest.every(tk=>all.includes(tk)))continue;
+      if(!rest.some(tk=>x.fn.includes(tk))||!rest.some(tk=>x.ftms.includes(tk)))continue;
+      const tToks=rest.filter(tk=>!x.fn.includes(tk));
+      const matched=x.l.filter(e=>tToks.every(tk=>fold(e.r.n).includes(tk)));
+      if(!matched.length)continue;
+      const best=matched.find(e=>e.o.m)||[...matched].sort((a,b)=>b.o.w-a.o.w||b.o.t-a.o.t||b.y-a.y)[0];
+      const p=pal(best.r.c,best.y,best.co),ys=matched[0].y===matched[matched.length-1].y?matched[0].y:`${matched[0].y}–${matched[matched.length-1].y}`;
+      const wins=matched.reduce((s,e)=>s+e.o.w,0);
+      direct.push({w:x.d.t*100+wins*10+matched.length,id:`dt:${x.i}:${best.r.c}`,t:`${x.d.n} · ${best.r.n}`,u:[ys,wins?pl(wins,'výhra','výhry','výher'):pl(matched.reduce((s,e)=>s+e.o.s,0),'start','starty','startů')].join(' · '),ico:tag(best.r.c,best.r.n,p),m:_('Kariéra v týmu'),act:{k:'driver',i:x.i,y:best.y}});
+    }
+    direct.sort((a,b)=>(b.w||0)-(a.w||0));
+  }
+  pushG(_('Přímá shoda'),direct.slice(0,5));
+
+  const qSearch=rq||qf;
+  const matchAll=(hay,q)=>{
+    if(hay.includes(q))return 0;
+    const tks=q.split(/\s+/).filter(Boolean);
+    if(tks.length>1&&tks.every(tk=>hay.includes(tk)))return 0.5;
+    return hit(q,hay);
+  };
+
+  // 2. Týmy (včetně historických názvů a přejmenování)
+  if(qSearch.length>=2){
+    const tRes=[];
+    for(const{t,fe,fall}of idx.teams){
+      const sc=matchAll(fall,qSearch);if(sc>2)continue;
+      const eraHit=fe.find(x=>x.fn.includes(qSearch))||fe.find(x=>hit(qSearch,x.fn)<=2)||fe[fe.length-1];
+      const e=eraHit.e,L=byT[t.i]||[];
+      const eRows=L.filter(r=>r.y>=e.a&&r.y<=e.b);
+      const jumpY=(yr&&L.some(r=>r.y===yr))?yr:(eRows.find(r=>r.m)?.y||e.b);
+      const p=pal(e.c,jumpY,t.co);
+      const title=e.n!==t.n?`${e.n} (${t.n})`:t.n;
+      const sub=[t.e.length>1?t.e.map(x=>x.n).join(' → '):range(t),t.kt?pl(t.kt,'titul','tituly','titulů'):'',t.w?pl(t.w,'výhra','výhry','výher'):''].filter(Boolean).join(' · ');
+      const exact=fe.some(x=>x.fn===qSearch)||fold(t.n)===qSearch?0:fe.some(x=>x.fn.startsWith(qSearch))?1:2;
+      tRes.push({sc,exact,w:(t.g==='now'?1000:0)+t.kt*50+t.w*2+t.s/10,id:`t:${t.i}:${e.c}`,t:title,u:sub,ico:tag(e.c,e.n,p),m:t.g==='now'?_('Aktuální tým'):_('Tým'),act:{k:'team',t:t.i,y:jumpY}});
+    }
+    tRes.sort((a,b)=>a.sc-b.sc||a.exact-b.exact||b.w-a.w);
+    pushG(_('Týmy'),tRes.slice(0,5));
+  }
+
+  // 3. Jezdci (jméno, příjmení, 3písmenná zkratka)
+  if(qSearch.length>=2){
+    const dRes=[];
+    for(const x of idx.drv){
+      let sc=x.fa===qSearch?0:matchAll(x.fn,qSearch);
+      if(sc>2)continue;
+      const exact=x.fa===qSearch||x.fl===qSearch||x.fn===qSearch?0:x.fl.startsWith(qSearch)||x.fn.startsWith(qSearch)?1:2;
+      const sub=[x.a===x.b?String(x.a):`${x.a}–${x.b}`,x.d.t?pl(x.d.t,'titul','tituly','titulů'):'',x.d.w?pl(x.d.w,'výhra','výhry','výher'):pl(x.d.s,'start','starty','startů'),x.tms.slice(-3).join(', ')].filter(Boolean).join(' · ');
+      dRes.push({sc,exact,w:x.d.t*500+x.d.w*10+x.d.s+(x.b===Y1?400:0),id:`d:${x.i}`,t:x.d.n,u:sub,ico:gsBadge(x.d.a||x.d.l.slice(0,3).toUpperCase(),x.mp.m,x.mp.o),m:x.b===Y1?_('Jezdec {0}',Y1):_('Jezdec'),act:{k:'driver',i:x.i,y:yr&&x.l.some(e=>e.y===yr)?yr:0}});
+    }
+    dRes.sort((a,b)=>a.sc-b.sc||a.exact-b.exact||b.w-a.w);
+    pushG(_('Jezdci'),dRes.slice(0,5));
+  }
+
+  // 4. Vozy, konstruktéři a motory
+  if(qSearch.length>=2){
+    const cRes=[];
+    for(const c of idx.cars){
+      if(yr&&c.y!==yr)continue;
+      let sc=99,reason='';
+      if(c.fn.includes(qSearch)){sc=c.fn===qSearch?0:c.fn.startsWith(qSearch)?.2:.5}
+      else if(c.fds&&c.fds.includes(qSearch)){sc=1.2;reason=c.ds}
+      else if(qSearch.length>=3&&c.feng&&c.feng.includes(qSearch)){sc=1.6;reason=c.eng}
+      else continue;
+      const p=pal(c.c,c.y,c.co);
+      const sub=[`${c.tn} ${c.y}`,reason||c.eng,c.m?_('Mistrovský vůz'):c.w?pl(c.w,'výhra','výhry','výher'):''].filter(Boolean).join(' · ');
+      cRes.push({sc,w:(c.m?200:0)+c.w*10+c.y/100,id:`car:${c.t}:${c.y}:${c.ki}`,t:c.n,u:sub,ico:tag(c.c,c.tn,p),m:String(c.y),act:{k:'car',t:c.t,y:c.y,ki:c.ki}});
+    }
+    cRes.sort((a,b)=>a.sc-b.sc||b.w-a.w);
+    pushG(_('Vozy a technika'),cRes.slice(0,4));
+  }
+
+  // 5. Okruhy a známé zatáčky
+  if(qSearch.length>=2&&ckList.length){
+    const kRes=[];
+    for(const c of ckList){
+      const hay=fold(`${c.n} ${c.k} ${c.ci||''} ${c.co||''}`);
+      let sc=matchAll(hay,qSearch),turnHit=null;
+      if(sc>2&&c.turns){
+        turnHit=c.turns.find(tr=>tr[1]&&fold(tr[1]).includes(qSearch));
+        if(turnHit)sc=0.8;
+      }
+      if(sc>2)continue;
+      const col=NAT[c.cc]?.[0]||'#e10600';
+      const sub=turnHit?`T${turnHit[0]} ${turnHit[1]} · ${[c.ci,c.co].filter(Boolean).join(', ')}`:[[c.ci,c.co].filter(Boolean).join(', '),c.len?nf(c.len.toFixed(3))+' km':'',c.tc?pl(c.tc,'zatáčka','zatáčky','zatáček'):''].filter(Boolean).join(' · ');
+      kRes.push({sc,w:(c.now?500:0)+(c.gpCount||0)*5,id:`ck:${c.id}`,t:c.n,u:sub,ico:gsBadge(c.cc||'GP',col,onC(col)),m:turnHit?_('Zatáčka'):_('Okruh'),act:{k:'circuit',id:c.id}});
+    }
+    kRes.sort((a,b)=>a.sc-b.sc||b.w-a.w);
+    pushG(_('Okruhy'),kRes.slice(0,4));
+  }
+
+  // 6. Sezony (např. při zadání 3–4 číslic "199", "202")
+  if(!yr&&/^(19[5-9]|20[0-2])\d?$/.test(qf)){
+    const sRes=[];
+    for(let y=Y1;y>=Y0;y--)if(String(y).startsWith(qf))sRes.push({id:'sea:'+y,t:_('Sezona')+' '+y,u:y===Y1?_('Aktuální sezona Formule 1'):_('Průběh šampionátu a výsledky závodů'),ico:gsBadge(String(y),y===Y1?'#e10600':'#22222c','#fff'),m:_('Sezona'),act:{k:'season',y}});
+    pushG(_('Sezony'),sRes.slice(0,5));
+  }
+
+  // 7. Sekce webu
+  if(qSearch.length>=2){
+    const secRes=gsSections().filter(s=>matchAll(fold(s.t+' '+s.u+' '+s.kw),qSearch)<=1.5);
+    pushG(_('Sekce webu'),secRes.slice(0,3));
+  }
+  return groups;
+}
+async function gsRun(act){
+  if(!act)return;
+  gsClose();
+  if(act.k==='team'){go(act.t,act.y);scrollTo(0,0)}
+  else if(act.k==='car'){go(act.t,act.y);if(S?.k?.[act.ki]){car=act.ki;drawCar()}scrollTo(0,0)}
+  else if(act.k==='driver'){const h='jezdec-'+act.i+(act.y?'-'+act.y:'');if(location.hash==='#'+h)driver(act.i,act.y);else location.hash=h}
+  else if(act.k==='season'){season(act.y,1)}
+  else if(act.k==='race'){pendR=act.r;const h='sezona-'+act.y+'-zavod-'+(act.r+1);if(location.hash==='#'+h)season(act.y,0);else location.hash=h}
+  else if(act.k==='circuit'){circuits(act.id,1)}
+  else if(act.k==='circuits'){circuits(null,1)}
+  else if(act.k==='live'){liveHub(1)}
+  else if(act.k==='stats'){if(act.tab)stT=act.tab;stats(1);if(VIEW==='stats'&&years)drawStats()}
+  else if(act.k==='home'){home(1,act.m||'teams')}
+  else if(act.k==='settings'){settings(1)}
+}
+function gsClose(){
+  gsOpen=false;gsCur=-1;
+  $('gl').hidden=true;
+  $('gq').setAttribute('aria-expanded','false');
+  $('gq').removeAttribute('aria-activedescendant');
+}
+function gsMark(){
+  const opts=$('gl').querySelectorAll('.gs-it');
+  opts.forEach((b,i)=>{
+    const on=i===gsCur;
+    b.setAttribute('aria-selected',on);
+    if(on){$('gq').setAttribute('aria-activedescendant',b.id);b.scrollIntoView({block:'nearest'})}
+  });
+  if(gsCur<0)$('gq').removeAttribute('aria-activedescendant');
+}
+function gsUpdate(){
+  const q=$('gq').value,qf=fold(q.trim()),toks=qf.split(/\s+/).filter(Boolean);
+  $('gsw').classList.toggle('has',!!q.length);
+  $('gx').hidden=!q.length;
+  gsRes=[];gsCur=-1;
+  let html='';
+  if(!qf){
+    const rec=gsLoadRec();
+    if(rec.length){
+      html+=`<div class="gs-hd">${_('Nedávné')}</div>`;
+      rec.forEach(x=>{
+        const idx=gsRes.length;gsRes.push(x);
+        html+=`<button type="button" class="gs-it" role="option" id="gso${idx}" data-gi="${idx}" aria-selected="false"><span class="gs-ico">${gsBadge('↺','#22222c','#b4b4c0')}</span><span class="gs-tx"><b>${esc(x.t)}</b><small>${esc(x.u)}</small></span>${x.m?`<span class="gs-meta">${esc(x.m)}</span>`:''}</button>`;
+      });
+    }
+    const ex=['Ferrari 2004','Schumacher','MP4/4','Eau Rouge','2009','Monza'];
+    html+=`<div class="gs-hd">${_('Zkuste vyhledat')}</div><div class="gs-chips">${ex.map(e=>`<button type="button" class="gs-chip" data-gq="${esc(e)}">${esc(e)}</button>`).join('')}</div>`;
+    html+=`<div class="gs-hd">${_('Rychlé přechody')}</div>`;
+    gsSections().slice(0,5).forEach(x=>{
+      const idx=gsRes.length;gsRes.push(x);
+      html+=`<button type="button" class="gs-it" role="option" id="gso${idx}" data-gi="${idx}" aria-selected="false"><span class="gs-ico">${x.ico}</span><span class="gs-tx"><b>${esc(x.t)}</b><small>${esc(x.u)}</small></span><span class="gs-meta">${esc(x.m)}</span></button>`;
+    });
+  }else{
+    const groups=gsQuery(q);
+    if(!groups.length){
+      html=`<div class="gs-empty">${_('Nic neodpovídá. Zkuste tým, jezdce, vůz, okruh nebo rok (např. Ferrari 2004).')}</div>`;
+    }else{
+      for(const g of groups){
+        html+=`<div class="gs-hd">${esc(g.title)}</div>`;
+        for(const x of g.items){
+          const idx=gsRes.length;gsRes.push(x);
+          html+=`<button type="button" class="gs-it" role="option" id="gso${idx}" data-gi="${idx}" aria-selected="false"><span class="gs-ico">${x.ico}</span><span class="gs-tx"><b>${gsHl(x.t,toks)}</b><small>${gsHl(x.u,toks)}</small></span>${x.m?`<span class="gs-meta">${esc(x.m)}</span>`:''}</button>`;
+        }
+      }
+      gsCur=0;
+    }
+  }
+  html+=`<div class="gs-ft"><span>${_('↑↓ výběr · Enter otevřít · Esc zavřít')}</span><span>${_('Týmy · Jezdci · Vozy · Okruhy · Sezony')}</span></div>`;
+  $('gl').innerHTML=html;
+  $('gl').hidden=false;
+  $('gq').setAttribute('aria-expanded','true');
+  gsOpen=true;
+  gsMark();
+  logos($('gl'));
+}
+function bindSearch(){
+  const gq=$('gq'),gl=$('gl'),gx=$('gx'),gsw=$('gsw');
+  if(!gq||!gl)return;
+  gq.addEventListener('focus',()=>{gsEnsureCk();gsUpdate()});
+  gq.addEventListener('input',()=>{gsEnsureCk();gsUpdate()});
+  gq.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();gsClose();gq.blur();return}
+    if(e.key==='ArrowDown'&&gsRes.length){e.preventDefault();gsCur=(gsCur+1)%gsRes.length;gsMark();return}
+    if(e.key==='ArrowUp'&&gsRes.length){e.preventDefault();gsCur=(gsCur-1+gsRes.length)%gsRes.length;gsMark();return}
+    if(e.key==='Enter'){
+      e.preventDefault();
+      const it=gsRes[gsCur>=0?gsCur:0];
+      if(it){gsSaveRec(it);gsRun(it.act)}
+    }
+  });
+  gl.addEventListener('mousedown',e=>e.preventDefault());
+  gl.addEventListener('click',e=>{
+    const chip=e.target.closest('.gs-chip');
+    if(chip){gq.value=chip.dataset.gq;gq.focus();gsUpdate();return}
+    const b=e.target.closest('.gs-it');
+    if(b){const it=gsRes[+b.dataset.gi];if(it){gsSaveRec(it);gsRun(it.act)}}
+  });
+  gx.addEventListener('click',()=>{gq.value='';gq.focus();gsUpdate()});
+  document.addEventListener('pointerdown',e=>{if(gsOpen&&!gsw.contains(e.target))gsClose()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gsOpen){e.preventDefault();gsClose();if(document.activeElement===gq)gq.blur()}});
+}
+
 function bind(){
   const on=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)f(b)});
-  on('now',b=>b.dataset.home==='stats'?stats(1):b.dataset.home==='circuits'?circuits(null,1):b.dataset.home==='live'?liveHub(1):b.dataset.home==='season'?season(VIEW==='team'?S.y:VIEW==='driver'?dy:sy||Y1,1):b.dataset.home?home(1,b.dataset.home):go(b.dataset.t));on('brand',()=>home(1));
+  on('now',b=>b.dataset.home==='stats'?stats(1):b.dataset.home==='circuits'?circuits(null,1):b.dataset.home==='live'?liveHub(1):b.dataset.home==='season'?season(VIEW==='team'?S.y:VIEW==='driver'?dy:sy||Y1,1):b.dataset.home?home(1,b.dataset.home):go(b.dataset.t));on('brand',()=>home(1));on('setbtn',()=>settings(1));
   on('more',()=>{if(mode==='drivers')dN+=100;else allOld=!allOld;drawTree()});
   on('df',b=>{dF=b.dataset.f;dQ=$('dq').value='';dN=60;drawDrv()});
   $('dq').addEventListener('input',()=>{dQ=$('dq').value;dN=60;drawDrv()});$('ds').addEventListener('change',()=>{dS=$('ds').value;drawDrv()});
@@ -1474,8 +2356,8 @@ function bind(){
   addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files],l=e.target.closest?.('.d')?.querySelector('.ph');if(l&&f.length===1&&f[0].type.startsWith('image/')){setOwn(l.dataset.d,f[0]).then(()=>put(l,own[l.dataset.d]));return}if(f.length){if(!$('id').open)$('id').showModal();importFiles(f)}});
   let tm;$('st').addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{const j=Math.round($('st').scrollLeft/$('st').clientWidth);if(j!==shot&&j<list.length){shot=j;mark()}},90)});
   $('dl').addEventListener('change',e=>{const f=e.target.files?.[0],l=e.target.closest('.ph');if(f&&f.type.startsWith('image/'))setOwn(l.dataset.d,f).then(()=>put(l,own[l.dataset.d]));e.target.value=''});
-  addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'||e.altKey||e.ctrlKey||e.metaKey||$('pd').open||$('id').open||HOME())return;if(VIEW==='stats')return;if(VIEW==='circuits'){if(ckId&&!/^(INPUT|SELECT)$/.test(document.activeElement?.tagName)){const L=ckFiltered(),i=L.findIndex(x=>x.id===ckId),nxt=L[i+(e.key==='ArrowLeft'?-1:1)];if(nxt){e.preventDefault();circuits(nxt.id,1)}}return}if(VIEW==='live'){if(lvTab==='races'&&years?.[Y1]){const n=lvRace+(e.key==='ArrowLeft'?-1:1);if(n>=0&&n<years[Y1].r.length){e.preventDefault();lvRace=n;lvRaceSub='race';drawLive();fetchLiveRace(n+1)}}return}if(VIEW==='driver'){e.preventDefault();return dstep(e.key==='ArrowLeft'?-1:1)}if(VIEW==='season'){if(/^(INPUT|SELECT)$/.test(document.activeElement?.tagName))return;const n=sy+(e.key==='ArrowLeft'?-1:1);if(years?.[n]){e.preventDefault();season(n,1,shi)}return}const n=e.key==='ArrowLeft'?-1:1;e.preventDefault();if($('lb').open||document.activeElement?.closest?.('#gal,#th'))slide(shot+n);else step(n)});
-  addEventListener('hashchange',()=>{if(location.hash==='#statistiky'){if(VIEW!=='stats')stats();return}if(location.hash==='#aktualni-sezona'){if(VIEW!=='live')liveHub();return}const ck=parseCk(location.hash);if(ck!==null){if(VIEW!=='circuits'||(ck||null)!==ckId)circuits(ck||null);return}if(VIEW==='stats'||VIEW==='live'||VIEW==='circuits')return route();const z=sez();if(z){if(VIEW!=='season'||+z[1]!==sy||(z[2]||null)!==shi&&z[2])route();return}if(VIEW==='season')return route();const p=parse(location.hash);if(p){if(VIEW!=='team'||p[0]!==T.i||p[1]!==S.y)go(...p);return}const dp=parseDrv(location.hash);if(dp){if(VIEW!=='driver'||dp[0]!==did||(dp[1]&&dp[1]!==dy))driver(...dp);return}const m=location.hash==='#jezdci'?'drivers':location.hash==='#muj-vyber'?'mine':'teams';if(!HOME()||m!==mode)route()});
+  addEventListener('keydown',e=>{if((e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)&&!$('pd').open&&!$('id').open&&!$('lb').open)||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k')){e.preventDefault();const gq=$('gq');if(gq){gq.focus();gq.select()}return}if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'||e.altKey||e.ctrlKey||e.metaKey||$('pd').open||$('id').open||HOME()||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName))return;if(VIEW==='stats'||VIEW==='settings')return;if(VIEW==='circuits'){if(ckId){const L=ckFiltered(),i=L.findIndex(x=>x.id===ckId),nxt=L[i+(e.key==='ArrowLeft'?-1:1)];if(nxt){e.preventDefault();circuits(nxt.id,1)}}return}if(VIEW==='live'){if(lvTab==='races'&&years?.[Y1]){const n=lvRace+(e.key==='ArrowLeft'?-1:1);if(n>=0&&n<years[Y1].r.length){e.preventDefault();lvRace=n;lvRaceSub='race';drawLive();fetchLiveRace(n+1)}}return}if(VIEW==='driver'){e.preventDefault();return dstep(e.key==='ArrowLeft'?-1:1)}if(VIEW==='season'){const n=sy+(e.key==='ArrowLeft'?-1:1);if(years?.[n]){e.preventDefault();season(n,1,shi)}return}const n=e.key==='ArrowLeft'?-1:1;e.preventDefault();if($('lb').open||document.activeElement?.closest?.('#gal,#th'))slide(shot+n);else step(n)});
+  addEventListener('hashchange',()=>{if(location.hash==='#statistiky'){if(VIEW!=='stats')stats();return}if(location.hash==='#aktualni-sezona'){if(VIEW!=='live')liveHub();return}if(location.hash==='#nastaveni'){if(VIEW!=='settings')settings();return}const ck=parseCk(location.hash);if(ck!==null){if(VIEW!=='circuits'||(ck||null)!==ckId)circuits(ck||null);return}if(VIEW==='stats'||VIEW==='live'||VIEW==='circuits'||VIEW==='settings')return route();const z=sez();if(z){if(VIEW!=='season'||+z[1]!==sy||(z[2]||null)!==shi&&z[2])route();return}if(VIEW==='season')return route();const p=parse(location.hash);if(p){if(VIEW!=='team'||p[0]!==T.i||p[1]!==S.y)go(...p);return}const dp=parseDrv(location.hash);if(dp){if(VIEW!=='driver'||dp[0]!==did||(dp[1]&&dp[1]!==dy))driver(...dp);return}const m=location.hash==='#jezdci'?'drivers':location.hash==='#muj-vyber'?'mine':'teams';if(!HOME()||m!==mode)route()});
 }
 
 (async()=>{
@@ -1492,7 +2374,7 @@ function bind(){
     await setLang((qLang&&LANGS[qLang]?qLang:null)||lg||(navigator.languages||[]).map(l=>l.slice(0,2)).find(l=>LANGS[l])||'cs',1);
     drawNow();
     if(HOSTED)try{for(const f of await load('data/vlastni.json'))for(const id of match(f)||[])shared[id]='vlastni/'+encodeURIComponent(f)}catch{}
-    bind();bindSea();bindLive();bindDrv();bindMine();bindStats();bindCircuits();
+    bind();bindSea();bindLive();bindSettings();bindDrv();bindMine();bindStats();bindCircuits();bindSearch();
     route();
   }catch(e){console.error(e);$('tree').textContent=_('Data se nepodařilo načíst. Zkuste stránku obnovit.')}
 })();
