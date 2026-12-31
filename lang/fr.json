@@ -624,5 +624,20 @@
   "Živá data": "Données en direct",
   "Živě": "Direct",
   "Živý náhled": "Aperçu en direct",
-  "Živý přehled, pořadí, kvalifikace a odpočet": "Suivi en direct, classements, qualifications et compte à rebours"
+  "Živý přehled, pořadí, kvalifikace a odpočet": "Suivi en direct, classements, qualifications et compte à rebours",
+  "Sekce nastavení": "Sections des paramètres",
+  "Notifikace byly v prohlížeči zamítnuty.": "Les notifications ont été refusées dans le navigateur.",
+  "Server zatím nemá nastavené VAPID klíče. Místní testovací notifikace ale fungují.": "Les clés VAPID ne sont pas encore configurées sur le serveur. Les notifications de test locales fonctionnent.",
+  "Web Push notifikace jsou aktivní.": "Les notifications Web Push sont actives.",
+  "Nepodařilo se aktivovat push notifikace: {0}": "Impossible d’activer les notifications push : {0}",
+  "Web Push notifikace byly vypnuty.": "Les notifications Web Push ont été désactivées.",
+  "Testovací push notifikace byla odeslána ze serveru.": "Une notification push de test a été envoyée depuis le serveur.",
+  "Notifikace fungují! Takhle dorazí připomínka příští Velké ceny.": "Les notifications fonctionnent ! Voici à quoi ressemblera le rappel du prochain Grand Prix.",
+  "Lokální testovací notifikace byla zobrazena.": "La notification de test locale a été affichée.",
+  "Povolte prosím notifikace v prohlížeči.": "Veuillez autoriser les notifications dans votre navigateur.",
+  "Na iPhonu a iPadu vyžaduje Apple pro Web Push nejprve přidání aplikace na plochu (Sdílet → Přidat na plochu) a otevření z ikony na ploše.": "Sur iPhone et iPad, Apple exige d’abord d’ajouter l’application à l’écran d’accueil (Partager → Sur l’écran d’accueil).",
+  "Pro plné push notifikace na pozadí nastavte na Vercelu proměnné prostředí VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, UPSTASH_REDIS_REST_URL a UPSTASH_REDIS_REST_TOKEN.": "Pour les notifications push en arrière-plan, configurez VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, UPSTASH_REDIS_REST_URL et UPSTASH_REDIS_REST_TOKEN sur Vercel.",
+  "Náhled widgetu": "Aperçu du widget",
+  "Správa nainstalované aplikace (PWA) a vlastních nahraných fotek či log uložených v prohlížeči.": "Gérez l’application installée (PWA) ainsi que vos photos et logos enregistrés dans le navigateur.",
+  "Exportujte nebo obnovte své sekce v Můj výběr, rozložení F1 Dashboardu a preference kalendáře.": "Exportez ou restaurez vos sections Ma sélection, la disposition du tableau de bord F1 et vos préférences."
 }

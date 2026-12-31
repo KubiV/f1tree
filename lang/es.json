@@ -624,5 +624,20 @@
   "Živá data": "Datos en vivo",
   "Živě": "En vivo",
   "Živý náhled": "Vista previa",
-  "Živý přehled, pořadí, kvalifikace a odpočet": "Resumen en vivo, clasificaciones y cuenta atrás"
+  "Živý přehled, pořadí, kvalifikace a odpočet": "Resumen en vivo, clasificaciones y cuenta atrás",
+  "Sekce nastavení": "Secciones de ajustes",
+  "Notifikace byly v prohlížeči zamítnuty.": "Las notificaciones fueron rechazadas en el navegador.",
+  "Server zatím nemá nastavené VAPID klíče. Místní testovací notifikace ale fungují.": "Las claves VAPID aún no están configuradas en el servidor. Las notificaciones de prueba locales funcionan.",
+  "Web Push notifikace jsou aktivní.": "Las notificaciones Web Push están activas.",
+  "Nepodařilo se aktivovat push notifikace: {0}": "No se pudieron activar las notificaciones push: {0}",
+  "Web Push notifikace byly vypnuty.": "Las notificaciones Web Push se han desactivado.",
+  "Testovací push notifikace byla odeslána ze serveru.": "Se envió una notificación push de prueba desde el servidor.",
+  "Notifikace fungují! Takhle dorazí připomínka příští Velké ceny.": "¡Las notificaciones funcionan! Así llegará el aviso del próximo Gran Premio.",
+  "Lokální testovací notifikace byla zobrazena.": "Se mostró la notificación de prueba local.",
+  "Povolte prosím notifikace v prohlížeči.": "Permite las notificaciones en tu navegador.",
+  "Na iPhonu a iPadu vyžaduje Apple pro Web Push nejprve přidání aplikace na plochu (Sdílet → Přidat na plochu) a otevření z ikony na ploše.": "En iPhone y iPad, Apple requiere añadir primero la app a la pantalla de inicio (Compartir → Añadir a pantalla de inicio).",
+  "Pro plné push notifikace na pozadí nastavte na Vercelu proměnné prostředí VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, UPSTASH_REDIS_REST_URL a UPSTASH_REDIS_REST_TOKEN.": "Para notificaciones push en segundo plano, configura VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, UPSTASH_REDIS_REST_URL y UPSTASH_REDIS_REST_TOKEN en Vercel.",
+  "Náhled widgetu": "Vista previa del widget",
+  "Správa nainstalované aplikace (PWA) a vlastních nahraných fotek či log uložených v prohlížeči.": "Gestiona la app instalada (PWA) y tus fotos o logos personalizados guardados en el navegador.",
+  "Exportujte nebo obnovte své sekce v Můj výběr, rozložení F1 Dashboardu a preference kalendáře.": "Exporta o restaura tus secciones de Mi selección, el diseño del F1 Dashboard y las opciones del calendario."
 }

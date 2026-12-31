@@ -618,5 +618,20 @@
   "Živá data": "Live data",
   "Živě": "Live",
   "Živý náhled": "Live preview",
-  "Živý přehled, pořadí, kvalifikace a odpočet": "Live hub, standings, qualifying and countdown"
+  "Živý přehled, pořadí, kvalifikace a odpočet": "Live hub, standings, qualifying and countdown",
+  "Sekce nastavení": "Settings sections",
+  "Notifikace byly v prohlížeči zamítnuty.": "Notifications were denied in the browser.",
+  "Server zatím nemá nastavené VAPID klíče. Místní testovací notifikace ale fungují.": "Server VAPID keys are not configured yet. Local test notifications still work.",
+  "Web Push notifikace jsou aktivní.": "Web Push notifications are active.",
+  "Nepodařilo se aktivovat push notifikace: {0}": "Failed to enable push notifications: {0}",
+  "Web Push notifikace byly vypnuty.": "Web Push notifications have been disabled.",
+  "Testovací push notifikace byla odeslána ze serveru.": "Test push notification was sent from the server.",
+  "Notifikace fungují! Takhle dorazí připomínka příští Velké ceny.": "Notifications work! This is how your next Grand Prix reminder will look.",
+  "Lokální testovací notifikace byla zobrazena.": "Local test notification was shown.",
+  "Povolte prosím notifikace v prohlížeči.": "Please allow notifications in your browser.",
+  "Na iPhonu a iPadu vyžaduje Apple pro Web Push nejprve přidání aplikace na plochu (Sdílet → Přidat na plochu) a otevření z ikony na ploše.": "On iPhone and iPad, Apple requires adding the app to your Home Screen first (Share → Add to Home Screen) and opening it from there.",
+  "Pro plné push notifikace na pozadí nastavte na Vercelu proměnné prostředí VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, UPSTASH_REDIS_REST_URL a UPSTASH_REDIS_REST_TOKEN.": "For full background push notifications, set VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, UPSTASH_REDIS_REST_URL, and UPSTASH_REDIS_REST_TOKEN in Vercel environment variables.",
+  "Náhled widgetu": "Widget preview",
+  "Správa nainstalované aplikace (PWA) a vlastních nahraných fotek či log uložených v prohlížeči.": "Manage the installed app (PWA) and custom uploaded photos or logos stored in your browser.",
+  "Exportujte nebo obnovte své sekce v Můj výběr, rozložení F1 Dashboardu a preference kalendáře.": "Export or restore your My Picks sections, F1 Dashboard layout, and calendar preferences."
 }

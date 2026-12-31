@@ -1159,7 +1159,7 @@ async function sendTestPush(){
       pushState.perm=perm;
       if(perm==='granted'&&'serviceWorker'in navigator){
         const reg=await navigator.serviceWorker.ready;
-        await reg.showNotification('Rodokmen týmů F1',{body:_('Notifikace fungují! Takhle dorazí připomínka příští Velké ceny.'),icon:'/icons/icon-192.png',badge:'/icons/icon-192.png',data:{url:'/#aktualni-sezona'}});
+        await reg.showNotification(_('Rodokmen týmů F1'),{body:_('Notifikace fungují! Takhle dorazí připomínka příští Velké ceny.'),icon:'/icons/icon-192.png',badge:'/icons/icon-192.png',data:{url:'/#aktualni-sezona'}});
         pushState.msg=_('Lokální testovací notifikace byla zobrazena.');
         return;
       }
