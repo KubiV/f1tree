@@ -2,7 +2,7 @@
 
 An interactive web encyclopedia and visual family tree of Formula 1 teams and drivers, from the inaugural 1950 season through 2026.
 
-**Live demo:** [f1tree.vercel.app](https://f1tree.vercel.app) · [rodokmen-tymu-f1.vercel.app](https://rodokmen-tymu-f1.vercel.app)
+**Live demo:** [f1tree.kubiv.cz](https://f1tree.kubiv.cz) · [f1tree.vercel.app](https://f1tree.vercel.app) · [rodokmen-tymu-f1.vercel.app](https://rodokmen-tymu-f1.vercel.app)
 
 ![F1 Family Tree (1950–2026) – main team timeline](docs/screenshots/timeline.png)
 
@@ -11,7 +11,11 @@ An interactive web encyclopedia and visual family tree of Formula 1 teams and dr
 - **Team Timeline & Lineage (1950–2026)** – a clear timeline for every team across all rebrandings and ownership changes (e.g., *Toleman → Benetton → Renault → Lotus → Renault → Alpine*), featuring approximate car liveries for each year, championship title markers, and smooth zooming (slider, `Ctrl` + scroll wheel, touch pinch gestures).
 - **Team & Season Detail** – overall record, Constructors' Championship finishing chart, car photo gallery with lightbox, technical specifications (engine, chassis, gearbox, power, weight, wheelbase, tyres), driver cards, and a race-by-race results table.
 - **Driver Careers & Family Tree** – driver overview with search, filtering, and sorting (by achievements, debut season, race starts, or last name).
-- **Current Season Live Hub** – dedicated F1-app-style dashboard for the ongoing season featuring a live sync status pill, season progress bar, next-race countdown (or last-race podium), 6 key KPI cards, full Drivers & Constructors standings with gaps and last-5 form badges, race-by-race results & qualifying (`Q1`/`Q2`/`Q3`), teammate head-to-head comparisons, a full season results matrix, and a Top 5 title battle chart.
+- **Current Season Live Hub & Customizable F1 Dashboard** – dedicated F1-app-style dashboard for the ongoing season featuring a live sync status pill, season progress bar, next-race countdown (or last-race podium), 6 key KPI cards, a customizable **In-app Widget Dashboard** (toggle, reorder, and resize 8 modular cards: Next Race + circuit SVG + `.ics` button, My Picks favorites tracker, Drivers Top 10, Constructors, Last Race podium, Top 5 title battle chart, On This Day in F1 History, and Teammate H2H), full Drivers & Constructors standings with gaps and last-5 form badges, race-by-race results & qualifying (`Q1`/`Q2`/`Q3`), teammate head-to-head comparisons, and a full season results matrix.
+- **Settings Hub (`#nastaveni`)** – accessible via the `⚙` button in the header, bringing together F1 Dashboard customization, Web Push notification preferences, `.ics` calendar export, an interactive embeddable widget configurator, PWA install, custom image management, and JSON backup/restore of user settings and *My Picks*.
+- **F1 Calendar (`.ics` & live `webcal://` feed)** – download an RFC 5545 `.ics` file for the full season or a single upcoming race (with selectable Race, Qualifying, Sprint, and Practice sessions and `VALARM` pre-start reminders), or subscribe to the live `/api/calendar.ics` feed in Apple Calendar, Google Calendar, or Outlook.
+- **Embeddable Web Widgets (`widget.html`)** – lightweight standalone cards (`next-race` with circuit SVG, `standings-drivers`, `standings-teams`, `on-this-day`, and `team`) supporting `dark`, `light`, and `transparent` themes and all 5 languages, ready to embed via `<iframe>` in Notion, websites, Home Assistant, or OBS.
+- **Web Push Notifications & PWA** – installable Progressive Web App (`manifest.webmanifest`, `sw.js`) with offline support and optional background Web Push reminders before Qualifying, Sprint, and Grand Prix starts via Vercel Serverless Functions + Upstash Redis.
 - **Circuit Sketches** – our own SVG sketches for 33 circuits with switchable views: layout (corner numbers on/off), grandstands with names and the nearest corner, 2025 DRS zones, and 2026 Straight Mode zones (normal / low grip).
 - **Season Browser & Statistics** – race-by-race championship progression and comprehensive historical statistics.
 - **My Picks & Custom Images** – organize favorite teams and drivers into custom named sections on a shared timeline, reorder rows and sections via drag & drop or arrow controls (including moving items across sections), and upload custom driver portraits or team logos individually or in bulk (stored locally in the browser).
@@ -31,7 +35,7 @@ An interactive web encyclopedia and visual family tree of Formula 1 teams and dr
 
 ## Tech Stack & Architecture
 
-The application is built with pure **HTML, CSS, and Vanilla JavaScript** with no build step and no external runtime dependencies.
+The frontend is built with pure **HTML, CSS, and Vanilla JavaScript** with no build step and no frontend runtime dependencies. Lightweight **Vercel Serverless Functions** (`/api/`) power the live `.ics` calendar feed and optional Web Push notifications (`web-push` + Upstash Redis REST API).
 
 - Car photographs are loaded dynamically from **Wikimedia Commons**, driver portraits from **Wikipedia**, and team logos from **Wikidata** (with local caching in `localStorage`).
 - Historical and current-season championship data is stored in optimized static JSON files in the `data/` directory (sourced from **F1DB**).
@@ -42,14 +46,20 @@ The application is built with pure **HTML, CSS, and Vanilla JavaScript** with no
 ```text
 .
 ├── index.html      # Application markup and styles
-├── app.js          # Application logic, timeline rendering, routing, and i18n
+├── app.js          # Application logic, timeline rendering, dashboard, settings, routing, and i18n
+├── widget.html     # Standalone embeddable web widget page (iframe-ready)
+├── sw.js           # Service Worker (offline caching + Web Push handlers)
+├── manifest.webmanifest # PWA manifest and shortcuts
 ├── favicon.svg     # Application icon
-├── data/           # Static datasets (base.json, seasons.json, years.json, photos.json)
+├── icons/          # PWA app icons (192px, 512px, maskable, Apple Touch)
+├── api/            # Vercel Serverless Functions (calendar.ics.js, push/*)
+├── data/           # Static datasets (base.json, seasons.json, years.json, photos.json, circuits*.json)
 ├── docs/           # Screenshots for README
 ├── lang/           # Translations (de.json, en.json, es.json, fr.json)
-├── scripts/        # Script to update data from F1DB (update-f1db.mjs)
-├── .github/        # GitHub Actions workflow for weekly F1DB updates
-├── vercel.json     # Cache-Control headers for JSON files on Vercel
+├── scripts/        # Scripts to update F1DB data and build circuit sketches
+├── .github/        # GitHub Actions workflows (weekly F1DB update + race-weekend push dispatch)
+├── package.json    # Serverless dependency (web-push)
+├── vercel.json     # Cache-Control and widget CSP headers on Vercel
 └── .vercelignore   # Files excluded from Vercel deployment
 ```
 
@@ -109,7 +119,43 @@ Grandstands come from OpenStreetMap, so temporary stands are often missing. DRS 
 
 ## Deployment on Vercel
 
-This is a static site with no build step required. `vercel.json` configures `Cache-Control` headers for the `/data/` and `/lang/` directories. Once the repository is connected to Vercel, every push to `main` is deployed automatically.
+The frontend requires no build step and deploys automatically on every push to `main`. `vercel.json` configures `Cache-Control` headers for `/data/`, `/lang/`, `/sw.js`, `/manifest.webmanifest`, and `/icons/`, plus `Content-Security-Policy: frame-ancestors *` for `/widget.html`.
+
+### Live Calendar Feed (`/api/calendar.ics`)
+
+Works out of the box with no configuration:
+
+```text
+https://f1tree.kubiv.cz/api/calendar.ics?year=2026&sessions=race,quali,sprint&alarm=30
+```
+
+Query parameters: `year`, `sessions` (comma-separated: `race`, `quali`, `sprint`, `practice`), and `alarm` (minutes before start, `0` to disable).
+
+### Embeddable Widgets (`/widget.html`)
+
+```text
+https://f1tree.kubiv.cz/widget.html?type=next-race&theme=dark&lang=en
+```
+
+Query parameters:
+- `type`: `next-race`, `standings-drivers`, `standings-teams`, `on-this-day`, or `team`
+- `theme`: `dark`, `light`, or `transparent`
+- `lang`: `cs`, `en`, `de`, `es`, `fr`
+- `limit`: `1`–`10` (for standings widgets)
+- `team`: team line ID (for `type=team`, e.g. `ferrari`)
+
+### Web Push Notifications Setup (Optional)
+
+To enable background Web Push notifications (`/api/push/vapid`, `/api/push/subscribe`, `/api/push/unsubscribe`, `/api/push/test`, `/api/push/dispatch`):
+
+1. Connect **Upstash for Redis** via Vercel Marketplace (automatically adds `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`).
+2. Generate VAPID keys once with `npx web-push generate-vapid-keys`.
+3. Add the following Environment Variables in Vercel (**Settings → Environment Variables**) and redeploy:
+   - `VAPID_PUBLIC_KEY`
+   - `VAPID_PRIVATE_KEY`
+   - `VAPID_SUBJECT` (e.g. `mailto:you@example.com`)
+   - `CRON_SECRET` (any strong random string)
+4. In GitHub (**Settings → Secrets and variables → Actions**), add `PUSH_DISPATCH_URL` (e.g. `https://f1tree.kubiv.cz/api/push/dispatch`) and the same `CRON_SECRET` so [`.github/workflows/push-notifications.yml`](.github/workflows/push-notifications.yml) dispatches reminders every 15 minutes on race weekends (Fri–Sun).
 
 ## Data Sources & Licenses
 
