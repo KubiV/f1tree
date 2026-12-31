@@ -328,12 +328,20 @@ function home(push,m='teams'){
 const drawTree=()=>mode==='drivers'?drawDrv():mode==='mine'?drawMine():drawHome();
 const sez=()=>/^#sezona-(\d{4})(?:-(.+))?$/.exec(location.hash);
 const STAT=[];
+const LOCALE={cs:'cs_CZ',en:'en_US',de:'de_DE',es:'es_ES',fr:'fr_FR'};
 function statics(){if(!STAT.length){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();)if(n.data.trim()&&!/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)&&n.parentNode.id!=='lang')STAT.push([n,null,n.data]);
-    for(const e of document.body.querySelectorAll('[aria-label],[placeholder]'))for(const k of['aria-label','placeholder'])if(e.hasAttribute(k))STAT.push([e,k,e.getAttribute(k)]);STAT.push([document,'title',document.title])}
+    for(const e of document.body.querySelectorAll('[aria-label],[placeholder]'))for(const k of['aria-label','placeholder'])if(e.hasAttribute(k))STAT.push([e,k,e.getAttribute(k)]);
+    for(const e of document.head.querySelectorAll('meta[name=description],meta[property="og:title"],meta[property="og:description"],meta[name="twitter:title"],meta[name="twitter:description"]'))if(e.hasAttribute('content'))STAT.push([e,'content',e.getAttribute('content')]);
+    STAT.push([document,'title',document.title])}
   for(const[n,k,s]of STAT){const t=s.replace(/\S[\s\S]*\S|\S/,m=>_(m.replace(/\s+/g,' ')));if(n===document)document.title=t;else if(k)n.setAttribute(k,t);else n.data=t}}
 async function setLang(l,first){
   if(!LANGS[l])l='cs';let d={};if(l!=='cs')try{d=await load(`lang/${l}.json`)}catch{l='cs'}
   LANG=l;TR=d;document.documentElement.lang=l;$('lang').value=l;try{localStorage.setItem('f1-lang',l)}catch{}
+  const ogLoc=document.head.querySelector('meta[property="og:locale"]');if(ogLoc)ogLoc.setAttribute('content',LOCALE[l]||'cs_CZ');
+  const urlLang='https://f1tree.vercel.app/'+(l==='cs'?'':'?lang='+l);
+  const can=document.head.querySelector('link[rel=canonical]');if(can)can.setAttribute('href',urlLang);
+  const ogUrl=document.head.querySelector('meta[property="og:url"]');if(ogUrl)ogUrl.setAttribute('content',urlLang);
+  if(!first&&location.search.includes('lang='))try{const u=new URL(location.href);if(l==='cs')u.searchParams.delete('lang');else u.searchParams.set('lang',l);history.replaceState(null,'',u.pathname+u.search+u.hash)}catch{}
   statics();if(first)return;
   const y=scrollY;drawNow();if(VIEW==='team'){const k=open;drawTeam();drawSeason();detail(k)}else if(VIEW==='season'){const i=sr,s=[...sel];drawSea();sr=i;sel=s;drawProg()}else if(VIEW==='live'){drawLive()}else if(VIEW==='driver'){driver(did,dy)}else if(VIEW==='stats'){drawStats()}else if(VIEW==='circuits'){drawCircuits()}else home(0,mode);
   $('now').querySelectorAll('button').forEach(b=>b.dataset.home&&b.setAttribute('aria-current',VIEW==='home'?b.dataset.home===mode:b.dataset.home===(VIEW==='stats'?'stats':VIEW==='circuits'?'circuits':VIEW==='season'?'season':VIEW==='live'?'live':VIEW==='driver'?'drivers':'')));
@@ -1478,9 +1486,10 @@ function bind(){
     photos=Object.fromEntries(ph.map(p=>[p.i,p]));
     Y1=Math.max(...rows.map(r=>r.y));NY=Y1-Y0+1;document.documentElement.style.setProperty('--dec',1000/NY+'%');
     byK=Object.fromEntries(D.teams.map(t=>[t.i,t]));byT={};for(const r of rows)(byT[r.l]??=[]).push(r);
+    let qLang;try{qLang=new URLSearchParams(location.search).get('lang')}catch{}
     let lg;try{lg=localStorage.getItem('f1-lang')}catch{}
     $('lang').innerHTML=Object.entries(LANGS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('lang').onchange=()=>setLang($('lang').value);
-    await setLang(lg||(navigator.languages||[]).map(l=>l.slice(0,2)).find(l=>LANGS[l])||'cs',1);
+    await setLang((qLang&&LANGS[qLang]?qLang:null)||lg||(navigator.languages||[]).map(l=>l.slice(0,2)).find(l=>LANGS[l])||'cs',1);
     drawNow();
     if(HOSTED)try{for(const f of await load('data/vlastni.json'))for(const id of match(f)||[])shared[id]='vlastni/'+encodeURIComponent(f)}catch{}
     bind();bindSea();bindLive();bindDrv();bindMine();bindStats();bindCircuits();
