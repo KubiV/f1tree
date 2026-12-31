@@ -123,4 +123,4 @@ This is a static site with no build step required. `vercel.json` configures `Cac
 - **DRS zones:** [OpenF1](https://openf1.org) telemetry, 2025. **Straight Mode zones:** zone positions read from the FIA circuit maps, 2026.
 - **Photographs:** Wikimedia Commons (author and license are credited directly alongside each image).
 
-*Unofficial fan project not affiliated with Formula 1 or any of its teams.*
+*Unofficial fan project not affiliated with Formula 1 or any of its teams. Built with the help of AI.*
