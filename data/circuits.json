@@ -619,7 +619,8 @@
       [20, "", "L", "med", "Levá zatáčka navazující na devatenáctku."],
       [21, "", "R", "slow", "Předposlední zatáčka, pravá, vyžadující precizní brzdění."],
       [22, "", "R", "med", "Poslední pravá zatáčka ústící zpět na cílovou rovinku."]
-    ]
+    ],
+    "rec": ["1:35,587", "George Russell", 2026]
   },
   {
     "id": "baku",
