@@ -1,6 +1,8 @@
 # Velké lokální balíčky fotek (~103 MB) – fotky se nyní načítají dynamicky z Wikimedia Commons
 p/
 t/
+docs/
 scripts/
 .github/
 .DS_Store
+.circuit-cache/
