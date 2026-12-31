@@ -348,7 +348,7 @@ async function setLang(l,first){
   if($('id').open)saved();scrollTo(0,y)}
 const parseDrv=h=>{let m=/^#?jezdec-(.+)-(\d{4})$/.exec(h||'');if(m&&D.drivers[m[1]])return[m[1],+m[2]];m=/^#?jezdec-(.+)$/.exec(h||'');return m?[m[1],0]:null};
 const parseCk=h=>{if(h==='#okruhy')return'';const m=/^#?okruh-(.+)$/.exec(h||'');return m?m[1]:null};
-const route=()=>{if(location.hash==='#statistiky')return stats();if(location.hash==='#aktualni-sezona')return liveHub();const ck=parseCk(location.hash);if(ck!==null)return circuits(ck||null);const z=sez();if(z)return season(+z[1],0,D.drivers[z[2]]?z[2]:null);const p=parse(location.hash),m=parseDrv(location.hash);if(p)return go(...p);if(m)return driver(...m);home(0,location.hash==='#jezdci'?'drivers':location.hash==='#muj-vyber'?'mine':'teams')};
+const route=()=>{if(location.hash==='#statistiky')return stats();if(location.hash==='#aktualni-sezona')return liveHub();const ck=parseCk(location.hash);if(ck!==null)return circuits(ck||null);const z=sez();if(z){const rm=/^zavod-(\d+)$/.exec(z[2]||'');if(rm)pendR=+rm[1]-1;return season(+z[1],0,D.drivers[z[2]]?z[2]:null)}const p=parse(location.hash),m=parseDrv(location.hash);if(p)return go(...p);if(m)return driver(...m);home(0,location.hash==='#jezdci'?'drivers':location.hash==='#muj-vyber'?'mine':'teams')};
 
 
 // ---- můj výběr: vlastní sekce týmů a jezdců na společné ose, uložené v prohlížeči
@@ -503,9 +503,9 @@ async function season(y,push,hi){
   setView('season');stopPlay();if(push)location.hash='sezona-'+y;
   if(!years){$('sh').textContent=_('Načítám sezonu…');years=withAll(await load('data/years.json'))}
   if(!years[y])y=Math.max(...Object.keys(years));
-  sy=y;shi=hi||null;const Z=years[y];sr=pendR??Math.max(0,Z.r.filter(r=>r[5]!=null).length-1);pendR=null;sall=false;
+  sy=y;shi=hi||null;const Z=years[y],hasR=pendR!=null&&pendR>=0&&pendR<Z.r.length;sr=hasR?pendR:Math.max(0,Z.r.filter(r=>r[5]!=null).length-1);pendR=null;sall=false;
   $('now').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.home==='season'));
-  pick();drawSea();scrollTo(0,0)}
+  pick();drawSea();if(hasR)requestAnimationFrame(()=>$('rb')?.scrollIntoView({block:'center'}));else scrollTo(0,0)}
 const pick=()=>{const L=years[sy][sk];sel=L.slice(0,3).map(x=>x[0]);if(shi&&sk==='d'&&L.some(x=>x[0]===shi)&&!sel.includes(shi))sel[2]=shi};
 const sname=k=>sk==='d'?D.drivers[k]?.l||k:years[sy].n[k]||k;
 function drawSea(){
@@ -899,7 +899,7 @@ const MET_D=[...MET,['t','Body'],['ts','Body za sezonu']];
 const MET_T=[...MET,['t','Body']];
 const age=(b,d)=>{const x=new Date(b),y=new Date(d);let a=y.getFullYear()-x.getFullYear();const l=new Date(x);l.setFullYear(x.getFullYear()+a);if(l>y){a--;l.setFullYear(x.getFullYear()+a)}return[a,Math.round((y-l)/864e5),y-x]};
 const code=i=>D.drivers[i].a||D.drivers[i].l.slice(0,3).toUpperCase();
-const seaBtn=y=>`<button class="yb" data-s="${y}">${y}</button>`,drvA=(i,y)=>`<a href="#jezdec-${esc(i)}${y?'-'+y:''}">${esc(D.drivers[i].n)}</a>`;
+const seaBtn=(y,r)=>`<button class="yb" data-s="${y}"${r!=null?` data-r="${r}"`:''}>${y}</button>`,drvA=(i,y)=>`<a href="#jezdec-${esc(i)}${y?'-'+y:''}">${esc(D.drivers[i].n)}</a>`;
 async function stats(push){
   setView('stats');if(push)location.hash='statistiky';
   for(const k of['--band','--two','--on','--red','--on2'])document.documentElement.style.removeProperty(k);
@@ -947,7 +947,7 @@ function sRec(){const C=careers(),yl=Object.keys(years).map(Number),W=yl.flatMap
 function bindStats(){
   $('stt0').addEventListener('click',e=>{const b=e.target.closest('button');if(b){stT=b.dataset.k;stAll=false;drawStats()}});
   $('stb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
-    if(x.s){pendR=x.r!=null?+x.r:null;location.hash='sezona-'+x.s}else if(x.m){stM=x.m;stAll=false;drawStats()}else if(x.t){stK=x.t;stAll=false;drawStats()}else if(x.by){stBy=x.by;drawStats()}else if(x.all){stAll=!stAll;drawStats()}})}
+    if(x.s){pendR=x.r!=null?+x.r:null;location.hash='sezona-'+x.s+(pendR!=null?'-zavod-'+(pendR+1):'')}else if(x.m){stM=x.m;stAll=false;drawStats()}else if(x.t){stK=x.t;stAll=false;drawStats()}else if(x.by){stBy=x.by;drawStats()}else if(x.all){stAll=!stAll;drawStats()}})}
 let pendR=null;
 
 // ---- prohlížeč závodních okruhů
@@ -1243,7 +1243,7 @@ function drawCircuitDetail(c){
     </li>`).join('')}</ol>`:''}
   </section>`:'';
   const histRows=c.races.map(r=>`<tr>
-    <th scope="row">${seaBtn(r.y)}</th>
+    <th scope="row">${seaBtn(r.y,r.ri)}</th>
     <td>${esc(gp(r.gp))}</td>
     <td>${dstr(r.dt)}</td>
     <td>${r.w?drvA(r.w.i,r.y):'–'}</td>
@@ -1324,7 +1324,7 @@ function bindCircuits(){
     const sd=e.target.closest('[data-stand]')||e.target.closest('[data-st]');if(sd){const i=+(sd.dataset.stand??sd.dataset.st);ckHl=ckHl===i?-1:i;
       el.querySelectorAll('[data-st]').forEach(g=>g.classList.toggle('hl',+g.dataset.st===ckHl));el.querySelectorAll('[data-stand]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.stand===ckHl));return}
     const st=e.target.closest('#ck-stage');if(st&&ckId){const c=ckAll?.find(x=>x.id===ckId);if(c)openCkLightbox(c);return}
-    const sb=e.target.closest('[data-s]');if(sb){location.hash='sezona-'+sb.dataset.s;return}
+    const sb=e.target.closest('[data-s]');if(sb){pendR=sb.dataset.r!=null?+sb.dataset.r:null;location.hash='sezona-'+sb.dataset.s+(pendR!=null?'-zavod-'+(pendR+1):'');return}
   });
   el.addEventListener('input',e=>{if(e.target.id==='ckq'){ckQ=e.target.value;drawCircuits();const q=$('ckq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}});
   el.addEventListener('change',e=>{if(e.target.id==='cks'){ckS=e.target.value;drawCircuits()}});
