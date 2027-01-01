@@ -39,7 +39,7 @@ jobs:
 
       - name: Commit and push if data changed
         run: |
-          git add data/base.json data/seasons.json data/years.json data/circuits.json data/.f1db-version index.html lang/ sitemap.xml
+          git add data/base.json data/seasons.json data/years.json data/circuits.json data/.f1db-version index.html lang/ api/sitemap.js
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

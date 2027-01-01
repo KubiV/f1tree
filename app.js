@@ -338,7 +338,8 @@ async function setLang(l,first){
   if(!LANGS[l])l='cs';let d={};if(l!=='cs')try{d=await load(`lang/${l}.json`)}catch{l='cs'}
   LANG=l;TR=d;document.documentElement.lang=l;$('lang').value=l;try{localStorage.setItem('f1-lang',l)}catch{}
   const ogLoc=document.head.querySelector('meta[property="og:locale"]');if(ogLoc)ogLoc.setAttribute('content',LOCALE[l]||'cs_CZ');
-  const urlLang='https://f1tree.vercel.app/'+(l==='cs'?'':'?lang='+l);
+  const siteOrigin=location.protocol==='file:'?'https://f1tree.kubiv.cz':location.origin;
+  const urlLang=siteOrigin+'/'+(l==='cs'?'':'?lang='+l);
   const can=document.head.querySelector('link[rel=canonical]');if(can)can.setAttribute('href',urlLang);
   const ogUrl=document.head.querySelector('meta[property="og:url"]');if(ogUrl)ogUrl.setAttribute('content',urlLang);
   if(!first&&location.search.includes('lang='))try{const u=new URL(location.href);if(l==='cs')u.searchParams.delete('lang');else u.searchParams.set('lang',l);history.replaceState(null,'',u.pathname+u.search+u.hash)}catch{}
@@ -1055,7 +1056,8 @@ function buildIcsText(opts={}){
         if(r.Sprint?.date)addEv(`f1-${Y1}-r${rnd}-sprint`,`${r.Sprint.date}T${r.Sprint.time||'14:00:00Z'}`,60,`F1: ${nm} – Sprint`,loc,`Formula 1 ${Y1} – Round ${rnd}`);
       }
       if(sess.has('quali')&&r.Qualifying?.date)addEv(`f1-${Y1}-r${rnd}-quali`,`${r.Qualifying.date}T${r.Qualifying.time||'14:00:00Z'}`,60,`F1: ${nm} – ${_('Kvalifikace')}`,loc,`Formula 1 ${Y1} – Round ${rnd}`);
-      if(sess.has('race')&&r.date)addEv(`f1-${Y1}-r${rnd}-race`,`${r.date}T${r.time||'14:00:00Z'}`,120,`F1: ${nm}`,loc,`Formula 1 ${Y1} – Round ${rnd} · https://f1tree.vercel.app/#aktualni-sezona`);
+      const siteOrigin=location.protocol==='file:'?'https://f1tree.kubiv.cz':location.origin;
+      if(sess.has('race')&&r.date)addEv(`f1-${Y1}-r${rnd}-race`,`${r.date}T${r.time||'14:00:00Z'}`,120,`F1: ${nm}`,loc,`Formula 1 ${Y1} – Round ${rnd} · ${siteOrigin}/#aktualni-sezona`);
     }
   }else if(Z?.r){
     Z.r.forEach((r,i)=>{

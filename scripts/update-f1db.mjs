@@ -583,12 +583,12 @@ async function main() {
       }
     }
 
-    // 7) Aktualizovat <lastmod> v sitemap.xml
-    const sitemapPath = path.join(ROOT, 'sitemap.xml');
+    // 7) Aktualizovat LASTMOD v api/sitemap.js
+    const sitemapPath = path.join(ROOT, 'api', 'sitemap.js');
     if (fs.existsSync(sitemapPath)) {
       const today = new Date().toISOString().slice(0, 10);
       const orig = fs.readFileSync(sitemapPath, 'utf8');
-      const next = orig.replace(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g, `<lastmod>${today}</lastmod>`);
+      const next = orig.replace(/const LASTMOD = '\d{4}-\d{2}-\d{2}';/, `const LASTMOD = '${today}';`);
       if (next !== orig) {
         fs.writeFileSync(sitemapPath, next, 'utf8');
       }
